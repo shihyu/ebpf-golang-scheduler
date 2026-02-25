@@ -1,0 +1,606 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 08 - 實戰：打造 Tiny Load Balancer - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-8"><a class="header" href="#day-8">Day 8:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10382716">https://ithelp.ithome.com.tw/articles/10382716</a></li>
+<li>發布日期：2025-09-18</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<h2 id="前言"><a class="header" href="#前言">前言</a></h2>
+<p>在上一篇文章中，我們學習了 XDP 的基本概念和封包過濾技術。今天我們將進行一個稍具挑戰性的實戰專案：使用 XDP 技術打造一個完整的 Tiny Load Balancer。</p>
+<p>該專案受 <a href="https://www.youtube.com/watch?v=L3_AOFSNKK8">eBPF Summit 2021: An eBPF Load Balancer from scratch</a> 啟發，並且修改自 <a href="https://github.com/lizrice/lb-from-scratch">lb-from-scratch</a> 專案。</p>
+<p>這個專案將帶領我們深入學習：</p>
+<ul>
+<li>網路封包的解析與修改</li>
+<li>L2/L3/L4 層的封包處理</li>
+<li>實作簡單的負載均衡演算法</li>
+<li>完整的測試環境搭建</li>
+</ul>
+<p>通過這個實戰專案，您將對 eBPF 在網路程式設計中的強大能力有更深刻的理解。</p>
+<h2 id="負載均衡器架構設計"><a class="header" href="#負載均衡器架構設計">負載均衡器架構設計</a></h2>
+<h3 id="整體架構"><a class="header" href="#整體架構">整體架構</a></h3>
+<pre><code>┌─────────────┐    ┌─────────────────┐    ┌─────────────┐
+│   Client    │───▶│  Load Balancer  │───▶│  Backend A  │
+│192.17.0.4   │    │  192.17.0.5     │    │192.17.0.2   │
+└─────────────┘    │                 │    └─────────────┘
+                   │    XDP Hook     │
+                   │                 │    ┌─────────────┐
+                   └─────────────────┘───▶│  Backend B  │
+                                          │192.17.0.3   │
+                                          └─────────────┘
+</code></pre>
+<h3 id="負載均衡原理"><a class="header" href="#負載均衡原理">負載均衡原理</a></h3>
+<p>我們的 TinyLB 工作原理：</p>
+<ol>
+<li><strong>入站處理</strong>：攔截發送到 LB IP 的封包</li>
+<li><strong>後端選擇</strong>：使用演算法選擇後端伺服器</li>
+<li><strong>封包修改</strong>：修改目標 IP 和 MAC 位址</li>
+<li><strong>轉發封包</strong>：將修改後的封包傳送出去</li>
+<li><strong>出站處理</strong>：修改返回封包的來源資訊</li>
+</ol>
+<h2 id="ebpf-程式實作"><a class="header" href="#ebpf-程式實作">eBPF 程式實作</a></h2>
+<h3 id="主程式檔案"><a class="header" href="#主程式檔案">主程式檔案</a></h3>
+<p>建立 <code>xdp_lb_kern.c</code>：</p>
+<pre><code class="language-c">#include "xdp_lb_kern.h"
+
+#define IP_ADDRESS(x) (unsigned int)(192 + (17 &lt;&lt; 8) + (0 &lt;&lt; 16) + (x &lt;&lt; 24))
+#define BACKEND_A 2
+#define BACKEND_B 3
+#define CLIENT 4
+#define LB 5
+#define HTTP_PORT 80
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __type(key, __u32);
+    __type(value, __u32);
+    __uint(max_entries, 64);
+} lb_map SEC(".maps");
+
+SEC("xdp")
+int tiny_lb(struct xdp_md *ctx)
+{
+    void *data = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if (data + sizeof(struct ethhdr) &gt; data_end)
+        return XDP_ABORTED;
+
+    if (bpf_ntohs(eth-&gt;h_proto) != ETH_P_IP)
+        return XDP_PASS;
+    struct iphdr *iph = data + sizeof(struct ethhdr);
+    if (data + sizeof(struct ethhdr) + sizeof(struct iphdr) &gt; data_end)
+        return XDP_ABORTED;
+
+    if (iph-&gt;protocol != IPPROTO_TCP)
+        return XDP_PASS;
+
+    struct tcphdr *tcph = data + sizeof(struct ethhdr) + sizeof(struct iphdr);
+    if (data + sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct tcphdr) &gt; data_end)
+        return XDP_ABORTED;
+
+    __be32 ip_saddr = iph-&gt;saddr;
+    if (ip_saddr == IP_ADDRESS(CLIENT) &amp;&amp; 
+        bpf_ntohs(tcph-&gt;dest) == HTTP_PORT)
+    {
+        bpf_printk("Got http request from %x", ip_saddr);
+        int dst = BACKEND_A;
+        if (bpf_ktime_get_ns() % 2)
+            dst = BACKEND_B;
+
+        __u32 *dst_ip = bpf_map_lookup_elem(&amp;lb_map, &amp;dst);
+        if (!dst_ip) {
+            bpf_printk("Error: Destination IP not found in the map");
+            return XDP_PASS;
+        }
+
+        iph-&gt;daddr = bpf_htonl(*dst_ip);
+        eth-&gt;h_dest[5] = dst;
+    } else if (iph-&gt;saddr == IP_ADDRESS(BACKEND_A) || iph-&gt;saddr == IP_ADDRESS(BACKEND_B))
+    {
+        bpf_printk("Got the http response from backend [%x]: forward to client %x", iph-&gt;saddr, iph-&gt;daddr);
+
+        int c = CLIENT;
+        __u32 *client_ip = bpf_map_lookup_elem(&amp;lb_map, &amp;c);
+        if (!client_ip) {
+            bpf_printk("Error: Client IP not found in the map");
+            return XDP_PASS;
+        }
+
+        iph-&gt;daddr = bpf_htonl(*client_ip);
+        eth-&gt;h_dest[5] = CLIENT;
+    }
+
+    iph-&gt;saddr = IP_ADDRESS(LB);
+    eth-&gt;h_source[5] = LB;
+
+    iph-&gt;check = iph_csum(iph);
+
+    bpf_printk("Forward from lb %x to client %x", iph-&gt;saddr, iph-&gt;daddr);
+
+    return XDP_TX;
+}
+
+char _license[] SEC("license") = "GPL";
+</code></pre>
+<p>參考上方的程式碼，XDP type program 允許接受 <strong>pointer to struct xdp_md</strong> 作為 program context。這個 context 本身就是 L2 以上的資料內容，所以我們可以做型別轉換來取得每一層的資料的起始位置：</p>
+<pre><code class="language-c=">SEC("xdp")
+int tiny_lb(struct xdp_md *ctx)
+{
+    void *data = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if (data + sizeof(struct ethhdr) &gt; data_end)
+        return XDP_ABORTED;
+
+    if (bpf_ntohs(eth-&gt;h_proto) != ETH_P_IP)
+        return XDP_PASS;
+    struct iphdr *iph = data + sizeof(struct ethhdr);
+    if (data + sizeof(struct ethhdr) + sizeof(struct iphdr) &gt; data_end)
+        return XDP_ABORTED;
+
+    if (iph-&gt;protocol != IPPROTO_TCP)
+        return XDP_PASS;
+
+    struct tcphdr *tcph = data + sizeof(struct ethhdr) + sizeof(struct iphdr);
+    if (data + sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct tcphdr) &gt; data_end)
+        return XDP_ABORTED;
+</code></pre>
+<p>藉由這個方式，我們就能將不屬於 TCP 的網路封包過濾掉囉。</p>
+<p>讓我們繼續向下追蹤，會發現範例程式使用 eBPF Maps 來管理 Load Balancer 後面 Backend Service 的 entity：</p>
+<pre><code class="language-c=">struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __type(key, __u32);
+    __type(value, __u32);
+    __uint(max_entries, 64);
+} lb_map SEC(".maps");
+</code></pre>
+<p>稍後會在 Golang 撰寫的管理程式看到操作 MAP 的程式碼。</p>
+<p>若 Dst Port 為 <code>80</code> 且 Src IP 來自給定的 Client，那麼就根據當前的時間 %2 決定要將請求轉發到哪一個後端伺服器中：</p>
+<pre><code class="language-c=">    if (ip_saddr == IP_ADDRESS(CLIENT) &amp;&amp; 
+        bpf_ntohs(tcph-&gt;dest) == HTTP_PORT)
+    {
+        bpf_printk("Got http request from %x", ip_saddr);
+        int dst = BACKEND_A;
+        if (bpf_ktime_get_ns() % 2)
+            dst = BACKEND_B;
+
+        __u32 *dst_ip = bpf_map_lookup_elem(&amp;lb_map, &amp;dst);
+        if (!dst_ip) {
+            bpf_printk("Error: Destination IP not found in the map");
+            return XDP_PASS;
+        }
+
+        iph-&gt;daddr = bpf_htonl(*dst_ip);
+        eth-&gt;h_dest[5] = dst;
+    }
+</code></pre>
+<p>反之，若 Src IP 來自後端伺服器，我們就將請求的 Dst IP 設定為 Client IP：</p>
+<pre><code class="language-c=">else if (iph-&gt;saddr == IP_ADDRESS(BACKEND_A) || iph-&gt;saddr == IP_ADDRESS(BACKEND_B))
+    {
+        bpf_printk("Got the http response from backend [%x]: forward to client %x", iph-&gt;saddr, iph-&gt;daddr);
+
+        int c = CLIENT;
+        __u32 *client_ip = bpf_map_lookup_elem(&amp;lb_map, &amp;c);
+        if (!client_ip) {
+            bpf_printk("Error: Client IP not found in the map");
+            return XDP_PASS;
+        }
+
+        iph-&gt;daddr = bpf_htonl(*client_ip);
+        eth-&gt;h_dest[5] = CLIENT;
+    }
+</code></pre>
+<h2 id="go-語言負載均衡器管理程式"><a class="header" href="#go-語言負載均衡器管理程式">Go 語言負載均衡器管理程式</a></h2>
+<p>建立 <code>main.go</code>：</p>
+<pre><code class="language-go">package main
+
+import (
+    "os"
+    "time"
+    "unsafe"
+
+    bpf "github.com/aquasecurity/libbpfgo"
+)
+
+func IP_ADDRESS(d, c, b, a int) uint32 {
+    return uint32(a + b&lt;&lt;8 + c&lt;&lt;16 + d&lt;&lt;24)
+}
+
+func main() {
+    bpfModule, err := bpf.NewModuleFromFile("xdp_lb_kern.o")
+    if err != nil {
+        panic(err)
+    }
+    defer bpfModule.Close()
+
+    if err := bpfModule.BPFLoadObject(); err != nil {
+        panic(err)
+    }
+
+    prog, err := bpfModule.GetProgram("tiny_lb")
+    if err != nil {
+        panic(err)
+    }
+
+    // TODO: support xdpgeneric
+    // link, err := prog.AttachXDP("eth0")
+    // if err != nil {
+    //  panic(err)
+    // }
+    // if link.FileDescriptor() == 0 {
+    //  os.Exit(-1)
+    // }
+
+    prog_map, err := bpfModule.GetMap("lb_map")
+    if err != nil {
+        panic(err)
+    } else {
+        clientIP := IP_ADDRESS(192, 17, 0, 4)
+        backendAIP := IP_ADDRESS(192, 17, 0, 2)
+        backendBIP := IP_ADDRESS(192, 17, 0, 3)
+        lbIP := IP_ADDRESS(192, 17, 0, 5)
+
+        c := uint32(4)
+        a := uint32(2)
+        b := uint32(3)
+        lb := uint32(5)
+
+        prog_map.Update(unsafe.Pointer(&amp;c), unsafe.Pointer(&amp;clientIP))
+        prog_map.Update(unsafe.Pointer(&amp;a), unsafe.Pointer(&amp;backendAIP))
+        prog_map.Update(unsafe.Pointer(&amp;b), unsafe.Pointer(&amp;backendBIP))
+        prog_map.Update(unsafe.Pointer(&amp;lb), unsafe.Pointer(&amp;lbIP))
+    }
+
+    prog, err = bpfModule.GetProgram("capture_skb")
+    if err != nil {
+        panic(err)
+    }
+    link, err := prog.AttachGeneric()
+    if err != nil {
+        panic(err)
+    }
+    if link.FileDescriptor() == 0 {
+        os.Exit(-1)
+    }
+
+    for {
+        time.Sleep(10 * time.Second)
+    }
+}
+</code></pre>
+<h2 id="docker-compose-測試環境"><a class="header" href="#docker-compose-測試環境">Docker Compose 測試環境</a></h2>
+<p>由於 Client、Backend A 與 Backend B 的 IP 在上面的範例中都是固定的，為了精簡測試環境的搭建，我們使用 docker-compose 部署測試必要的服務：<br />
+建立 <code>docker-compose.yml</code>：</p>
+<pre><code class="language-yaml">version: '3.8'
+services:
+  client:
+    container_name: client
+    image: ubuntu:20.04
+    command: bash -c "apt-get update &amp;&amp; apt-get install -y curl iputils-ping &amp;&amp; sleep infinity"
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    networks:
+      lbnet:
+        ipv4_address: 192.17.0.4
+    depends_on:
+      - lb
+
+  lb:
+    container_name: lb
+    image: ianchen0119/lb:latest
+    command: bash -c "make run"
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./xdp_lb_user:/ianchen/xdp_lb_user
+      - ./Makefile:/ianchen/Makefile
+      - ./xdp_lb_kern.h:/ianchen/xdp_lb_kern.h
+      - ./xdp_lb_kern.c:/ianchen/xdp_lb_kern.c
+      - ./vmlinux:/ianchen/vmlinux
+      - ./main:/ianchen/main
+    networks:
+      lbnet:
+        ipv4_address: 192.17.0.5
+
+  backend-a:
+    container_name: backend-a
+    image: nginxdemos/hello:plain-text
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    networks:
+      lbnet:
+        ipv4_address: 192.17.0.2
+    depends_on:
+    - lb
+
+  backend-b:
+    container_name: backend-b
+    image: nginxdemos/hello:plain-text
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    networks:
+      lbnet:
+        ipv4_address: 192.17.0.3
+    depends_on:
+      - lb
+
+networks:
+  lbnet:
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.17.0.0/24
+    driver_opts:
+      com.docker.network.bridge.name: br-lb
+
+volumes:
+  dbdata:
+</code></pre>
+<h2 id="測試與驗證"><a class="header" href="#測試與驗證">測試與驗證</a></h2>
+<p>請參考 <a href="https://github.com/ENSREG/tinyLB/tree/master">tinyLB</a> README，內含詳細的說明。<br />
+這次的範例比起先前筆者發表於 StarBugs 的<a href="https://medium.com/starbugs/%E5%88%9D%E6%8E%A2-linux-kernel-%E4%B8%AD%E7%9A%84-bpf-%E8%88%87-xdp-%E6%8A%80%E8%A1%93-%E4%BB%A5-tiny-load-balancer-%E7%82%BA%E4%BE%8B-9428c7c1001b">文章</a>有些許的差異：</p>
+<ol>
+<li>使用 Maps 讓 User Space 管理程式能夠指派 Backend server 的 IP</li>
+<li>使用 libbpf-go 撰寫 User Space 管理程式</li>
+</ol>
+<h2 id="總結"><a class="header" href="#總結">總結</a></h2>
+<p>在本篇文章中，我們實作了一個完整的 Tiny Load Balancer：</p>
+<ol>
+<li><strong>深入理解了負載均衡原理</strong>：從封包攔截到後端選擇的完整流程</li>
+<li><strong>掌握了封包修改技術</strong>：IP/MAC 地址修改和 checksum 重新計算</li>
+<li><strong>建立了完整的測試環境</strong>：Docker Compose 環境和自動化測試</li>
+</ol>
+<p>這個實戰專案展示了 XDP 在實際網路應用中的強大能力，為後續學習更複雜的 eBPF 應用打下堅實基礎。</p>
+<blockquote>
+<p>筆者的話：<br />
+Coding Agent 產出文章的品質還是有待加強，所以今日的內容我有手動修改一番。<br />
+XDP 雖然能高速、巨量的處理網路包，但完全早於 kernel 的網路堆疊也會造成一些問題：</p>
+<ul>
+<li>若有 NAT 功能的需求，必須自行實作，否則因改用 TC type 的 eBPF。當然，這也會損失一些效能。</li>
+<li>XDP 與 TC 都沒辦法處理 IP Fragment 的問題，如果有這部分的需求得使用<a href="https://medium.com/@ianchen0119/ebpf-%E9%9B%9C%E8%AB%87-%E4%BA%94-ip-fragmentation-in-ebpf-2388d54357eb">其他方法</a>。<br />
+總而言之，XDP 非常適合打造 FireWall、LoadBalancer 這類網路功能，但如果有更複雜的封包處理要求，仍需要放棄 XDP 的吞吐量轉而使用更適合的 eBPF program type。</li>
+</ul>
+</blockquote>
+<h2 id="參考資源"><a class="header" href="#參考資源">參考資源</a></h2>
+<ul>
+<li><a href="https://medium.com/starbugs/%E5%88%9D%E6%8E%A2-linux-kernel-%E4%B8%AD%E7%9A%84-bpf-%E8%88%87-xdp-%E6%8A%80%E8%A1%93-%E4%BB%A5-tiny-load-balancer-%E7%82%BA%E4%BE%8B-9428c7c1001b">初探 Linux Kernel 中的 BPF 與 XDP 技術：以 Tiny Load Balancer 為例 Ian Chen Ian Chen 19 min read</a></li>
+</ul>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day07.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day09.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day07.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day09.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,1002 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 06 - eBPF Maps 詳解與使用 - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-6"><a class="header" href="#day-6">Day 6:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10381236">https://ithelp.ithome.com.tw/articles/10381236</a></li>
+<li>發布日期：2025-09-16</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<h2 id="前言"><a class="header" href="#前言">前言</a></h2>
+<p>在上一篇文章中，我們成功編寫了第一個 eBPF 程式，並學會了基本的程式結構和載入流程。今天我們將深入探討 eBPF Maps——這個連接內核空間和使用者空間的重要橋樑。</p>
+<p>eBPF Maps 不僅僅是簡單的資料結構，它們是 eBPF 程式持久化狀態、程式間通訊、以及與使用者空間互動的核心機制。</p>
+<h2 id="認識-ebpf-maps"><a class="header" href="#認識-ebpf-maps">認識 eBPF Maps</a></h2>
+<h3 id="ebpf-maps-的設計理念"><a class="header" href="#ebpf-maps-的設計理念">eBPF Maps 的設計理念</a></h3>
+<p>eBPF Maps 解決了幾個核心問題：</p>
+<ol>
+<li><strong>狀態持久化</strong>：eBPF 程式重新載入後保持狀態 <a href="https://eunomia.dev/zh/tutorials/28-detach/">ref</a></li>
+<li><strong>資料共享</strong>：多個 eBPF 程式間共享資料 <a href="https://stackoverflow.com/questions/58455605/map-sharing-between-different-ebpf-program-types">ref</a></li>
+<li><strong>用戶介面</strong>：使用者空間程式訪問內核資料</li>
+<li><strong>高效通訊</strong>：避免系統呼叫的開銷</li>
+</ol>
+<h3 id="maps-的分類"><a class="header" href="#maps-的分類">Maps 的分類</a></h3>
+<p>eBPF Maps 可以按照不同維度分類：</p>
+<h4 id="按資料結構分類"><a class="header" href="#按資料結構分類">按資料結構分類</a></h4>
+<ul>
+<li><strong>Array Maps</strong>：基於索引的陣列</li>
+<li><strong>Hash Maps</strong>：基於鍵值的雜湊表</li>
+<li><strong>Trie Maps</strong>：最長前綴匹配</li>
+<li><strong>Stack/Queue Maps</strong>：堆疊和佇列結構</li>
+</ul>
+<h4 id="按使用場景分類"><a class="header" href="#按使用場景分類">按使用場景分類</a></h4>
+<ul>
+<li><strong>統計 Maps</strong>：Per-CPU Maps、Percpu Array/Hash</li>
+<li><strong>通訊 Maps</strong>：(User-)Ring Buffer、Perf Event Array</li>
+<li><strong>配置 Maps</strong>：Program Array、Map in Map</li>
+<li><strong>網路 Maps</strong>：Socket Maps、Device Maps</li>
+</ul>
+<blockquote>
+<p>筆者補充：詳細的 Map 種類請參考：https://docs.ebpf.io/linux/map-type/</p>
+</blockquote>
+<h2 id="實作演練深入探索各種-maps"><a class="header" href="#實作演練深入探索各種-maps">實作演練：深入探索各種 Maps</a></h2>
+<h3 id="第一步專案結構準備"><a class="header" href="#第一步專案結構準備">第一步：專案結構準備</a></h3>
+<pre><code class="language-bash">mkdir -p ~/ebpf-maps-demo/{src/kernel,src/userspace,headers,bin}
+cd ~/ebpf-maps-demo
+
+# 建立 Makefile 和 Go module
+cp ~/ebpf-hello-world/Makefile .
+cp ~/ebpf-hello-world/go.mod .
+</code></pre>
+<h3 id="第二步array-maps-實作"><a class="header" href="#第二步array-maps-實作">第二步：Array Maps 實作</a></h3>
+<p>Array Maps 是最簡單的 Map 型別，適合存儲固定大小的陣列資料。</p>
+<pre><code class="language-c">// src/kernel/array_maps_demo.bpf.c
+#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+
+// 定義一個簡單的陣列 Map
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(max_entries, 256);  // 最大 256 個元素
+    __type(key, __u32);        // 鍵類型：32位整數（索引）
+    __type(value, __u64);      // 值類型：64位整數（計數）
+} syscall_count_array SEC(".maps");
+
+// 定義一個 Per-CPU 陣列 Map
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 10);
+    __type(key, __u32);
+    __type(value, __u64);
+} percpu_stats SEC(".maps");
+
+// 定義統計結構
+struct syscall_stats {
+    __u64 count;
+    __u64 total_time;
+    __u64 min_time;
+    __u64 max_time;
+};
+
+// 複雜的陣列 Map
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(max_entries, 512);
+    __type(key, __u32);
+    __type(value, struct syscall_stats);
+} detailed_stats SEC(".maps");
+
+char LICENSE[] SEC("license") = "GPL";
+
+SEC("tp/raw_syscalls/sys_enter")
+int trace_syscall_enter(struct trace_event_raw_sys_enter *ctx)
+{
+    __u32 syscall_nr = ctx-&gt;id;
+    __u64 *count;
+    __u64 timestamp = bpf_ktime_get_ns();
+    
+    // 限制系統呼叫號範圍，避免越界
+    if (syscall_nr &gt;= 256)
+        return 0;
+    
+    // 更新簡單計數陣列
+    count = bpf_map_lookup_elem(&amp;syscall_count_array, &amp;syscall_nr);
+    if (count) {
+        __sync_fetch_and_add(count, 1);
+    } else {
+        __u64 initial = 1;
+        bpf_map_update_elem(&amp;syscall_count_array, &amp;syscall_nr, &amp;initial, BPF_ANY);
+    }
+    
+    // 更新 Per-CPU 統計（假設只統計前10個系統呼叫）
+    if (syscall_nr &lt; 10) {
+        __u64 *percpu_count = bpf_map_lookup_elem(&amp;percpu_stats, &amp;syscall_nr);
+        if (percpu_count) {
+            *percpu_count += 1;
+        } else {
+            __u64 initial = 1;
+            bpf_map_update_elem(&amp;percpu_stats, &amp;syscall_nr, &amp;initial, BPF_ANY);
+        }
+    }
+    
+    // 更新詳細統計（限制範圍）
+    if (syscall_nr &lt; 512) {
+        struct syscall_stats *stats = bpf_map_lookup_elem(&amp;detailed_stats, &amp;syscall_nr);
+        if (stats) {
+            __sync_fetch_and_add(&amp;stats-&gt;count, 1);
+            if (stats-&gt;min_time == 0 || timestamp &lt; stats-&gt;min_time) {
+                stats-&gt;min_time = timestamp;
+            }
+            if (timestamp &gt; stats-&gt;max_time) {
+                stats-&gt;max_time = timestamp;
+            }
+        } else {
+            struct syscall_stats new_stats = {
+                .count = 1,
+                .total_time = 0,
+                .min_time = timestamp,
+                .max_time = timestamp
+            };
+            bpf_map_update_elem(&amp;detailed_stats, &amp;syscall_nr, &amp;new_stats, BPF_ANY);
+        }
+    }
+    
+    return 0;
+}
+</code></pre>
+<h3 id="第三步hash-maps-實作"><a class="header" href="#第三步hash-maps-實作">第三步：Hash Maps 實作</a></h3>
+<p>Hash Maps 提供靈活的鍵值對存儲，適合動態資料。</p>
+<pre><code class="language-c">// src/kernel/hash_maps_demo.bpf.c
+#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+
+// 定義進程統計結構
+struct process_stats {
+    __u64 file_opens;
+    __u64 memory_allocs;
+    __u64 network_ops;
+    __u64 first_seen;
+    __u64 last_seen;
+    char comm[16];
+};
+
+// PID -&gt; 進程統計的 Hash Map
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 10000);
+    __type(key, __u32);  // PID
+    __type(value, struct process_stats);
+} process_map SEC(".maps");
+
+// 檔案名 Hash -&gt; 存取次數
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1000);
+    __type(key, __u64);  // 檔名雜湊
+    __type(value, __u64); // 存取次數
+} file_access_map SEC(".maps");
+
+// Per-CPU Hash Map 示例
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 1000);
+    __type(key, __u32);
+    __type(value, __u64);
+} percpu_process_stats SEC(".maps");
+
+char LICENSE[] SEC("license") = "GPL";
+
+// 簡單的字串雜湊函數
+static __always_inline __u64 hash_string(const char *str, int len)
+{
+    __u64 hash = 5381;
+    for (int i = 0; i &lt; len &amp;&amp; i &lt; 16; i++) {
+        if (str[i] == 0) break;
+        hash = ((hash &lt;&lt; 5) + hash) + str[i];
+    }
+    return hash;
+}
+
+SEC("tp/syscalls/sys_enter_openat")
+int trace_file_opens(struct trace_event_raw_sys_enter *ctx)
+{
+    __u32 pid = bpf_get_current_pid_tgid() &gt;&gt; 32;
+    __u64 now = bpf_ktime_get_ns();
+    
+    // 更新進程統計
+    struct process_stats *stats = bpf_map_lookup_elem(&amp;process_map, &amp;pid);
+    if (stats) {
+        __sync_fetch_and_add(&amp;stats-&gt;file_opens, 1);
+        stats-&gt;last_seen = now;
+    } else {
+        struct process_stats new_stats = {
+            .file_opens = 1,
+            .memory_allocs = 0,
+            .network_ops = 0,
+            .first_seen = now,
+            .last_seen = now
+        };
+        bpf_get_current_comm(&amp;new_stats.comm, sizeof(new_stats.comm));
+        bpf_map_update_elem(&amp;process_map, &amp;pid, &amp;new_stats, BPF_ANY);
+    }
+    
+    // 嘗試獲取檔案名並雜湊
+    char filename[64];
+    long ret = bpf_probe_read_user_str(filename, sizeof(filename), 
+                                      (void *)ctx-&gt;args[1]);
+    if (ret &gt; 0) {
+        __u64 file_hash = hash_string(filename, ret);
+        __u64 *count = bpf_map_lookup_elem(&amp;file_access_map, &amp;file_hash);
+        if (count) {
+            __sync_fetch_and_add(count, 1);
+        } else {
+            __u64 initial = 1;
+            bpf_map_update_elem(&amp;file_access_map, &amp;file_hash, &amp;initial, BPF_ANY);
+        }
+    }
+    
+    // 更新 Per-CPU 統計
+    __u64 *percpu_count = bpf_map_lookup_elem(&amp;percpu_process_stats, &amp;pid);
+    if (percpu_count) {
+        *percpu_count += 1;
+    } else {
+        __u64 initial = 1;
+        bpf_map_update_elem(&amp;percpu_process_stats, &amp;pid, &amp;initial, BPF_ANY);
+    }
+    
+    return 0;
+}
+</code></pre>
+<h3 id="第四步ring-buffer-實作"><a class="header" href="#第四步ring-buffer-實作">第四步：Ring Buffer 實作</a></h3>
+<p>Ring Buffer 是現代 eBPF 推薦的事件通信機制。</p>
+<pre><code class="language-c">// src/kernel/ringbuf_demo.bpf.c
+#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+
+// 定義事件結構
+struct file_event {
+    __u32 pid;
+    __u32 tgid;
+    __u32 uid;
+    __u64 timestamp;
+    __u32 filename_len;
+    char comm[16];
+    char filename[256];
+};
+
+// Ring Buffer Map
+struct {
+    __uint(type, BPF_MAP_TYPE_RINGBUF);
+    __uint(max_entries, 256 * 1024); // 256KB buffer
+} events SEC(".maps");
+
+char LICENSE[] SEC("license") = "GPL";
+
+SEC("tp/syscalls/sys_enter_openat")
+int trace_file_events(struct trace_event_raw_sys_enter *ctx)
+{
+    struct file_event *event;
+    
+    // 從 ring buffer 分配空間
+    event = bpf_ringbuf_reserve(&amp;events, sizeof(*event), 0);
+    if (!event) {
+        return 0; // 分配失敗，buffer 可能已滿
+    }
+    
+    // 填充事件資料
+    __u64 pid_tgid = bpf_get_current_pid_tgid();
+    event-&gt;pid = pid_tgid &gt;&gt; 32;
+    event-&gt;tgid = pid_tgid &amp; 0xffffffff;
+    event-&gt;uid = bpf_get_current_uid_gid() &amp; 0xffffffff;
+    event-&gt;timestamp = bpf_ktime_get_ns();
+    
+    // 獲取進程名稱
+    bpf_get_current_comm(&amp;event-&gt;comm, sizeof(event-&gt;comm));
+    
+    // 讀取檔案名
+    long ret = bpf_probe_read_user_str(event-&gt;filename, sizeof(event-&gt;filename),
+                                      (void *)ctx-&gt;args[1]);
+    if (ret &gt; 0) {
+        event-&gt;filename_len = ret;
+    } else {
+        event-&gt;filename_len = 0;
+        event-&gt;filename[0] = '\0';
+    }
+    
+    // 提交事件到 ring buffer
+    bpf_ringbuf_submit(event, 0);
+    
+    return 0;
+}
+</code></pre>
+<h3 id="第五步go-使用者空間程式"><a class="header" href="#第五步go-使用者空間程式">第五步：Go 使用者空間程式</a></h3>
+<p>現在編寫一個完整的 Go 程式來操作所有這些 Maps：</p>
+<pre><code class="language-go">// src/userspace/maps_demo.go
+package main
+
+import (
+    "bytes"
+    "context"
+    "encoding/binary"
+    "fmt"
+    "log"
+    "os"
+    "os/signal"
+    "sort"
+    "syscall"
+    "time"
+    "unsafe"
+
+    bpf "github.com/aquasecurity/libbpfgo"
+)
+
+// Go 結構對應 C 結構
+type ProcessStats struct {
+    FileOpens    uint64
+    MemoryAllocs uint64
+    NetworkOps   uint64
+    FirstSeen    uint64
+    LastSeen     uint64
+    Comm         [16]byte
+}
+
+type SyscallStats struct {
+    Count     uint64
+    TotalTime uint64
+    MinTime   uint64
+    MaxTime   uint64
+}
+
+type FileEvent struct {
+    PID         uint32
+    TGID        uint32
+    UID         uint32
+    Timestamp   uint64
+    FilenameLen uint32
+    Comm        [16]byte
+    Filename    [256]byte
+}
+
+func main() {
+    if os.Geteuid() != 0 {
+        log.Fatal("需要 root 權限執行")
+    }
+
+    // 選擇要載入的程式
+    var objFile string
+    var progName string
+
+    if len(os.Args) &gt; 1 {
+        switch os.Args[1] {
+        case "array":
+            objFile = "array_maps_demo.bpf.o"
+            progName = "trace_syscall_enter"
+        case "hash":
+            objFile = "hash_maps_demo.bpf.o"
+            progName = "trace_file_opens"
+        case "ringbuf":
+            objFile = "ringbuf_demo.bpf.o"
+            progName = "trace_file_events"
+        default:
+            fmt.Println("使用方法: ./maps_demo [array|hash|ringbuf]")
+            os.Exit(1)
+        }
+    } else {
+        objFile = "hash_maps_demo.bpf.o"
+        progName = "trace_file_opens"
+    }
+
+    fmt.Printf("載入 eBPF 程式: %s\n", objFile)
+
+    // 載入 eBPF 程式
+    bpfModule, err := bpf.NewModuleFromFile(objFile)
+    if err != nil {
+        log.Fatalf("載入 eBPF 模組失敗: %v", err)
+    }
+    defer bpfModule.Close()
+
+    if err := bpfModule.BPFLoadObject(); err != nil {
+        log.Fatalf("載入 eBPF 物件失敗: %v", err)
+    }
+
+    // 獲取並附加程式
+    prog, err := bpfModule.GetProgram(progName)
+    if err != nil {
+        log.Fatalf("獲取程式失敗: %v", err)
+    }
+
+    var link *bpf.BPFLink
+    if progName == "trace_syscall_enter" {
+        link, err = prog.AttachTracepoint(&amp;bpf.TracepointOpts{
+            Group: "raw_syscalls",
+            Name:  "sys_enter",
+        })
+    } else {
+        link, err = prog.AttachTracepoint(&amp;bpf.TracepointOpts{
+            Group: "syscalls",
+            Name:  "sys_enter_openat",
+        })
+    }
+
+    if err != nil {
+        log.Fatalf("附加程式失敗: %v", err)
+    }
+    defer link.Close()
+
+    fmt.Printf("✓ eBPF 程式 %s 附加成功\n", progName)
+
+    // 設定信號處理
+    ctx, cancel := context.WithCancel(context.Background())
+    defer cancel()
+
+    sigChan := make(chan os.Signal, 1)
+    signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+    // 根據程式類型執行不同的處理邏輯
+    switch os.Args[1] {
+    case "array":
+        runArrayDemo(ctx, bpfModule, sigChan)
+    case "hash":
+        runHashDemo(ctx, bpfModule, sigChan)
+    case "ringbuf":
+        runRingBufDemo(ctx, bpfModule, sigChan)
+    default:
+        runHashDemo(ctx, bpfModule, sigChan)
+    }
+}
+
+func runArrayDemo(ctx context.Context, module *bpf.Module, sigChan chan os.Signal) {
+    syscallCountMap, err := module.GetMap("syscall_count_array")
+    if err != nil {
+        log.Fatalf("獲取 syscall_count_array 失敗: %v", err)
+    }
+
+    detailedStatsMap, err := module.GetMap("detailed_stats")
+    if err != nil {
+        log.Fatalf("獲取 detailed_stats 失敗: %v", err)
+    }
+
+    ticker := time.NewTicker(3 * time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case sig := &lt;-sigChan:
+            fmt.Printf("\n收到信號 %v，正在退出...\n", sig)
+            cancel()
+        case &lt;-ticker.C:
+            fmt.Println("\n=== Array Maps 統計 ===")
+            
+            // 顯示系統呼叫計數
+            fmt.Println("系統呼叫計數 (前10個):")
+            for i := uint32(0); i &lt; 10; i++ {
+                valueBytes, err := syscallCountMap.GetValue(unsafe.Pointer(&amp;i))
+                if err == nil &amp;&amp; len(valueBytes) == 8 {
+                    count := binary.LittleEndian.Uint64(valueBytes)
+                    if count &gt; 0 {
+                        fmt.Printf("  syscall_%d: %d 次\n", i, count)
+                    }
+                }
+            }
+
+            // 顯示詳細統計
+            fmt.Println("\n詳細統計 (有活動的系統呼叫):")
+            for i := uint32(0); i &lt; 20; i++ {
+                valueBytes, err := detailedStatsMap.GetValue(unsafe.Pointer(&amp;i))
+                if err == nil &amp;&amp; len(valueBytes) == int(unsafe.Sizeof(SyscallStats{})) {
+                    stats := (*SyscallStats)(unsafe.Pointer(&amp;valueBytes[0]))
+                    if stats.Count &gt; 0 {
+                        fmt.Printf("  syscall_%d: %d次, 最小時間: %d, 最大時間: %d\n",
+                            i, stats.Count, stats.MinTime, stats.MaxTime)
+                    }
+                }
+            }
+        }
+    }
+}
+
+func runHashDemo(ctx context.Context, module *bpf.Module, sigChan chan os.Signal) {
+    processMap, err := module.GetMap("process_map")
+    if err != nil {
+        log.Fatalf("獲取 process_map 失敗: %v", err)
+    }
+
+    fileAccessMap, err := module.GetMap("file_access_map")
+    if err != nil {
+        log.Fatalf("獲取 file_access_map 失敗: %v", err)
+    }
+
+    ticker := time.NewTicker(3 * time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case sig := &lt;-sigChan:
+            fmt.Printf("\n收到信號 %v，正在退出...\n", sig)
+            cancel()
+        case &lt;-ticker.C:
+            fmt.Println("\n=== Hash Maps 統計 ===")
+            
+            // 顯示進程統計
+            fmt.Println("進程檔案操作統計:")
+            
+            type ProcessInfo struct {
+                PID   uint32
+                Stats ProcessStats
+            }
+            
+            var processes []ProcessInfo
+            
+            iterator := processMap.Iterator()
+            for iterator.Next() {
+                keyBytes := iterator.Key()
+                valueBytes, _ := iterator.Value()
+                
+                if len(keyBytes) == 4 &amp;&amp; len(valueBytes) == int(unsafe.Sizeof(ProcessStats{})) {
+                    pid := binary.LittleEndian.Uint32(keyBytes)
+                    stats := (*ProcessStats)(unsafe.Pointer(&amp;valueBytes[0]))
+                    processes = append(processes, ProcessInfo{PID: pid, Stats: *stats})
+                }
+            }
+            
+            // 按檔案操作次數排序
+            sort.Slice(processes, func(i, j int) bool {
+                return processes[i].Stats.FileOpens &gt; processes[j].Stats.FileOpens
+            })
+            
+            // 顯示前10個進程
+            count := 10
+            if len(processes) &lt; count {
+                count = len(processes)
+            }
+            
+            for i := 0; i &lt; count; i++ {
+                p := processes[i]
+                comm := string(bytes.TrimRight(p.Stats.Comm[:], "\x00"))
+                fmt.Printf("  PID %d (%s): %d 次檔案操作\n", 
+                    p.PID, comm, p.Stats.FileOpens)
+            }
+            
+            // 顯示檔案存取統計
+            fmt.Println("\n檔案存取統計 (雜湊):")
+            fileIterator := fileAccessMap.Iterator()
+            fileCount := 0
+            for fileIterator.Next() &amp;&amp; fileCount &lt; 5 {
+                keyBytes := fileIterator.Key()
+                valueBytes, _ := fileIterator.Value()
+                
+                if len(keyBytes) == 8 &amp;&amp; len(valueBytes) == 8 {
+                    hash := binary.LittleEndian.Uint64(keyBytes)
+                    count := binary.LittleEndian.Uint64(valueBytes)
+                    fmt.Printf("  Hash 0x%x: %d 次存取\n", hash, count)
+                    fileCount++
+                }
+            }
+        }
+    }
+}
+
+func runRingBufDemo(ctx context.Context, module *bpf.Module, sigChan chan os.Signal) {
+    eventsMap, err := module.GetMap("events")
+    if err != nil {
+        log.Fatalf("獲取 events ringbuf 失敗: %v", err)
+    }
+
+    // 建立 ring buffer
+    rb, err := module.InitRingBuf("events", make(chan []byte, 100))
+    if err != nil {
+        log.Fatalf("初始化 ring buffer 失敗: %v", err)
+    }
+    defer rb.Close()
+
+    // 開始 polling
+    rb.Poll(300) // 300ms timeout
+
+    fmt.Println("開始監聽檔案事件 (Ring Buffer)...")
+    fmt.Println("執行一些檔案操作來觸發事件...")
+
+    eventCount := 0
+
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case sig := &lt;-sigChan:
+            fmt.Printf("\n收到信號 %v，正在退出...\n", sig)
+            cancel()
+        case data := &lt;-rb.EventsChannel:
+            if len(data) == int(unsafe.Sizeof(FileEvent{})) {
+                event := (*FileEvent)(unsafe.Pointer(&amp;data[0]))
+                
+                comm := string(bytes.TrimRight(event.Comm[:], "\x00"))
+                filename := string(bytes.TrimRight(event.Filename[:event.FilenameLen], "\x00"))
+                
+                eventCount++
+                fmt.Printf("[%d] PID %d (%s) 開啟檔案: %s\n", 
+                    eventCount, event.PID, comm, filename)
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="第六步編譯和測試"><a class="header" href="#第六步編譯和測試">第六步：編譯和測試</a></h3>
+<p>更新 Makefile 以支援多個程式：</p>
+<pre><code class="language-makefile"># 更新 Makefile
+BPF_PROGS := array_maps_demo.bpf.o hash_maps_demo.bpf.o ringbuf_demo.bpf.o
+
+all: vmlinux.h $(BPF_PROGS) userspace
+
+$(BPF_PROGS): %.bpf.o: $(KERNEL_SRC)/%.bpf.c | vmlinux.h
+    @echo "編譯 eBPF 程式: $&lt;"
+    $(CLANG) $(BPF_CFLAGS) -I$(HEADERS) -c $&lt; -o $@
+    $(LLVM_STRIP) -g $@
+
+userspace: bin/maps_demo
+
+bin/maps_demo: $(USERSPACE_SRC)/maps_demo.go
+    @echo "編譯使用者空間程式..."
+    mkdir -p bin
+    $(GO) build -o $@ $&lt;
+
+test-array: all
+    sudo ./bin/maps_demo array
+
+test-hash: all  
+    sudo ./bin/maps_demo hash
+
+test-ringbuf: all
+    sudo ./bin/maps_demo ringbuf
+</code></pre>
+<p>編譯和測試：</p>
+<pre><code class="language-bash"># 編譯所有程式
+make all
+
+# 測試 Array Maps
+make test-array
+
+# 測試 Hash Maps  
+make test-hash
+
+# 測試 Ring Buffer
+make test-ringbuf
+</code></pre>
+<h2 id="深度分析maps-的效能考量"><a class="header" href="#深度分析maps-的效能考量">深度分析：Maps 的效能考量</a></h2>
+<h3 id="1-map-類型選擇"><a class="header" href="#1-map-類型選擇">1. Map 類型選擇</a></h3>
+<p>不同 Map 類型的效能特性：</p>
+<div class="table-wrapper"><table><thead><tr><th>Map 類型</th><th>查找複雜度</th><th>記憶體使用</th><th>併發性能</th><th>適用場景</th></tr></thead><tbody>
+<tr><td>Array</td><td>O(1)</td><td>固定</td><td>優秀</td><td>固定索引、統計計數</td></tr>
+<tr><td>Hash</td><td>O(1) 平均</td><td>動態</td><td>良好</td><td>動態鍵值、進程追蹤</td></tr>
+<tr><td>LRU Hash</td><td>O(1)</td><td>有界</td><td>良好</td><td>快取、最近使用</td></tr>
+<tr><td>Ring Buffer</td><td>O(1)</td><td>環形</td><td>優秀</td><td>事件流、日誌</td></tr>
+</tbody></table>
+</div>
+<h3 id="2-per-cpu-maps-的優勢"><a class="header" href="#2-per-cpu-maps-的優勢">2. Per-CPU Maps 的優勢</a></h3>
+<pre><code class="language-c">// Per-CPU Maps 避免鎖爭用
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 1000);
+    __type(key, __u32);
+    __type(value, __u64);
+} percpu_map SEC(".maps");
+
+// 在多核系統上，每個 CPU 有獨立的副本
+SEC("tp/syscalls/sys_enter_write")
+int count_writes(void *ctx)
+{
+    __u32 pid = bpf_get_current_pid_tgid() &gt;&gt; 32;
+    __u64 *count = bpf_map_lookup_elem(&amp;percpu_map, &amp;pid);
+    if (count) {
+        *count += 1; // 無需原子操作，只在當前 CPU 上修改
+    }
+    return 0;
+}
+</code></pre>
+<p>使用者空間需要聚合所有 CPU 的值：</p>
+<pre><code class="language-go">// 讀取 Per-CPU Map 的值
+func readPerCPUValue(m *bpf.BPFMap, key unsafe.Pointer) (uint64, error) {
+    values, err := m.GetValuePerCPU(key)
+    if err != nil {
+        return 0, err
+    }
+    
+    var total uint64
+    for _, valueBytes := range values {
+        if len(valueBytes) == 8 {
+            val := binary.LittleEndian.Uint64(valueBytes)
+            total += val
+        }
+    }
+    return total, nil
+}
+</code></pre>
+<h3 id="3-記憶體管理最佳化"><a class="header" href="#3-記憶體管理最佳化">3. 記憶體管理最佳化</a></h3>
+<pre><code class="language-c">// Map 大小設計原則
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 10000);  // 根據實際需求設定
+    __uint(map_flags, BPF_F_NO_PREALLOC); // 延遲分配記憶體
+    __type(key, __u32);
+    __type(value, struct large_value);
+} optimized_map SEC(".maps");
+</code></pre>
+<h2 id="疑難排解與最佳化"><a class="header" href="#疑難排解與最佳化">疑難排解與最佳化</a></h2>
+<h3 id="常見問題"><a class="header" href="#常見問題">常見問題</a></h3>
+<ol>
+<li><strong>Map 滿了怎麼辦？</strong></li>
+</ol>
+<pre><code class="language-c">// 使用 LRU Map 自動淘汰舊項目
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 1000);
+    __type(key, __u32);
+    __type(value, __u64);
+} lru_map SEC(".maps");
+</code></pre>
+<ol start="2">
+<li><strong>如何處理 Map 更新衝突？</strong></li>
+</ol>
+<pre><code class="language-c">// 使用原子操作
+__sync_fetch_and_add(&amp;stats-&gt;counter, 1);
+
+// 或使用 CAS 操作
+__u64 old_val, new_val;
+do {
+    old_val = stats-&gt;counter;
+    new_val = old_val + 1;
+} while (!__sync_bool_compare_and_swap(&amp;stats-&gt;counter, old_val, new_val));
+</code></pre>
+<ol start="3">
+<li><strong>監控 Map 使用情況</strong></li>
+</ol>
+<pre><code class="language-bash">sudo bpftool map show
+sudo bpftool map dump id &lt;MAP_ID&gt;
+
+# 檢查 Map 統計
+cat /proc/kallsyms | grep bpf_map
+</code></pre>
+<h2 id="總結"><a class="header" href="#總結">總結</a></h2>
+<p>今天我們深入探討了 eBPF Maps 的各個方面：</p>
+<ol>
+<li><strong>Map 類型</strong>：Array、Hash、Ring Buffer 等不同類型的特點和用途</li>
+<li><strong>效能考量</strong>：Per-CPU Maps、記憶體管理、併發處理</li>
+<li><strong>實際應用</strong>：統計系統、配置管理、事件聚合</li>
+<li><strong>最佳實務</strong>：類型選擇、大小設定、錯誤處理</li>
+</ol>
+<p>Maps 是 eBPF 程式設計的核心，掌握了 Maps 的使用，就掌握了 eBPF 開發的精髓。在下一篇文章中，我們將探索 XDP 網路程式設計，學習如何在最底層處理網路封包。</p>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day05.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day07.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day05.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day07.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

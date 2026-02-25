@@ -1,0 +1,876 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 05 - 第一個 eBPF 程式：Hello World - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-5"><a class="header" href="#day-5">Day 5:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10380334">https://ithelp.ithome.com.tw/articles/10380334</a></li>
+<li>發布日期：2025-09-15</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<h2 id="前言"><a class="header" href="#前言">前言</a></h2>
+<p>經過前面三篇文章的鋪墊，我們已經了解了 eBPF 的歷史、架構，並搭建好了完整的開發環境。現在終於到了最激動人心的時刻 —— 編寫第一個 eBPF 程式！</p>
+<p>今天我們將從最簡單的 <strong>"Hello World"</strong> 開始，學習 eBPF 程式的基本結構、編譯流程，以及如何使用 Go 語言載入和管理 eBPF 程式。</p>
+<h2 id="理論基礎"><a class="header" href="#理論基礎">理論基礎</a></h2>
+<h3 id="ebpf-程式的生命週期"><a class="header" href="#ebpf-程式的生命週期">eBPF 程式的生命週期</a></h3>
+<p>一個 eBPF 程式從編寫到執行需要經歷以下步驟：</p>
+<ol>
+<li><strong>編寫</strong>：使用 C 語言編寫 eBPF 程式</li>
+<li><strong>編譯</strong>：使用 Clang 編譯為 eBPF 字節碼</li>
+<li><strong>載入</strong>：透過系統呼叫載入到內核</li>
+<li><strong>驗證</strong>：內核 Verifier 檢查程式安全性</li>
+<li><strong>JIT 編譯</strong>：編譯為原生機器碼</li>
+<li><strong>附加</strong>：附加到特定的 Hook 點</li>
+<li><strong>執行</strong>：響應系統事件執行程式</li>
+<li><strong>卸載</strong>：程式生命週期結束時清理</li>
+</ol>
+<h3 id="ebpf-程式的基本結構"><a class="header" href="#ebpf-程式的基本結構">eBPF 程式的基本結構</a></h3>
+<p>每個 eBPF 程式都包含：</p>
+<pre><code class="language-c">// 1. 標頭檔包含
+#include &lt;linux/bpf.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+// 2. 程式定義（使用 SEC 宏標記）
+SEC("program_type")
+int program_function(struct context *ctx) {
+    // 程式邏輯
+    return 0;
+}
+
+// 3. 授權聲明（必需）
+char _license[] SEC("license") = "GPL";
+</code></pre>
+<h2 id="實作演練hello-world-程式"><a class="header" href="#實作演練hello-world-程式">實作演練：Hello World 程式</a></h2>
+<h3 id="第一步建立專案結構"><a class="header" href="#第一步建立專案結構">第一步：建立專案結構</a></h3>
+<pre><code class="language-bash">mkdir -p ~/ebpf-hello-world/{src/kernel,src/userspace,headers,bin}
+cd ~/ebpf-hello-world
+
+# 建立專案結構
+tree
+</code></pre>
+<p>預期結構：</p>
+<pre><code>ebpf-hello-world/
+├── src/
+│   ├── kernel/
+│   └── userspace/
+├── headers/
+├── bin/
+├── Makefile
+└── go.mod
+</code></pre>
+<h3 id="第二步編寫-ebpf-程式"><a class="header" href="#第二步編寫-ebpf-程式">第二步：編寫 eBPF 程式</a></h3>
+<p>建立我們的第一個 eBPF 程式：</p>
+<pre><code class="language-c">// src/kernel/hello.bpf.c
+#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+
+// 定義一個字符映射，用於格式化輸出
+char LICENSE[] SEC("license") = "GPL";
+
+// 定義一個簡單的追蹤點程式
+SEC("tp/syscalls/sys_enter_openat")
+int trace_openat(struct trace_event_raw_sys_enter *ctx)
+{
+    // 獲取當前程序的 PID 和 TID
+    u64 pid_tgid = bpf_get_current_pid_tgid();
+    u32 pid = pid_tgid &gt;&gt; 32;
+    u32 tid = pid_tgid &amp; 0xffffffff;
+    
+    // 獲取使用者 ID
+    u64 uid_gid = bpf_get_current_uid_gid();
+    u32 uid = uid_gid &amp; 0xffffffff;
+    
+    // 獲取程序名稱
+    char comm[16];
+    bpf_get_current_comm(&amp;comm, sizeof(comm));
+    
+    // 使用 bpf_printk 輸出資訊
+    bpf_printk("Hello from eBPF! PID=%d, TID=%d, UID=%d, COMM=%s\n", 
+               pid, tid, uid, comm);
+    
+    return 0;
+}
+
+// 定義一個更簡單的追蹤程式
+SEC("tp/syscalls/sys_enter_write") 
+int trace_write(struct trace_event_raw_sys_enter *ctx)
+{
+    // 簡單的計數輸出
+    static u64 count = 0;
+    count++;
+    
+    bpf_printk("Write syscall #%llu\n", count);
+    
+    return 0;
+}
+
+// 定義一個 kprobe 程式
+SEC("kprobe/do_sys_openat2")
+int kprobe_openat(struct pt_regs *ctx)
+{
+    // 從暫存器獲取參數
+    int dfd = (int)PT_REGS_PARM1(ctx);
+    const char __user *filename = (const char __user *)PT_REGS_PARM2(ctx);
+    
+    // 獲取檔案名（前 64 個字符）
+    char fname[64];
+    bpf_probe_read_user_str(fname, sizeof(fname), filename);
+    
+    bpf_printk("Opening file: %s (dfd=%d)\n", fname, dfd);
+    
+    return 0;
+}
+</code></pre>
+<h3 id="第三步生成-vmlinuxh"><a class="header" href="#第三步生成-vmlinuxh">第三步：生成 vmlinux.h</a></h3>
+<pre><code class="language-bash"># 生成包含所有內核型別定義的標頭檔
+bpftool btf dump file /sys/kernel/btf/vmlinux format c &gt; headers/vmlinux.h
+
+# 檢查檔案大小（應該很大，幾MB）
+ls -lh headers/vmlinux.h
+</code></pre>
+<h3 id="第四步建立-makefile"><a class="header" href="#第四步建立-makefile">第四步：建立 Makefile</a></h3>
+<pre><code class="language-makefile"># Makefile
+CLANG := clang
+LLVM_STRIP := llvm-strip
+BPFTOOL := bpftool
+GO := go
+
+# 編譯器設定
+CLANG_BPF_SYS_INCLUDES := $(shell $(CLANG) -v -E - &lt;/dev/null 2&gt;&amp;1 \
+    | sed -n '/&lt;...&gt; search starts here:/,/End of search list./{ //!p }')
+
+BPF_CFLAGS := -g -O2 -Wall -Werror -target bpf -D__TARGET_ARCH_x86 \
+    $(foreach dir,$(CLANG_BPF_SYS_INCLUDES),-idirafter $(dir))
+
+# 目錄定義
+KERNEL_SRC := src/kernel
+USERSPACE_SRC := src/userspace
+HEADERS := headers
+
+# 目標檔案
+BPF_OBJ := hello.bpf.o
+USERSPACE_BIN := bin/hello
+
+.PHONY: all clean vmlinux.h userspace kernel
+
+all: vmlinux.h kernel userspace
+
+# 生成 vmlinux.h
+vmlinux.h:
+    @echo "生成 vmlinux.h..."
+    $(BPFTOOL) btf dump file /sys/kernel/btf/vmlinux format c &gt; $(HEADERS)/vmlinux.h
+
+# 編譯 eBPF 程式
+kernel: $(BPF_OBJ)
+
+$(BPF_OBJ): $(KERNEL_SRC)/hello.bpf.c | vmlinux.h
+    @echo "編譯 eBPF 程式..."
+    $(CLANG) $(BPF_CFLAGS) -I$(HEADERS) -c $&lt; -o $@
+    $(LLVM_STRIP) -g $@
+
+# 編譯使用者空間程式
+userspace: $(USERSPACE_BIN)
+
+$(USERSPACE_BIN): $(USERSPACE_SRC)/main.go | $(BPF_OBJ)
+    @echo "編譯使用者空間程式..."
+    mkdir -p bin
+    $(GO) build -o $@ $&lt;
+
+# 執行程式
+run: all
+    sudo ./$(USERSPACE_BIN)
+
+# 檢視 eBPF 程式資訊
+info: $(BPF_OBJ)
+    $(BPFTOOL) prog load $(BPF_OBJ) /sys/fs/bpf/hello_prog
+    $(BPFTOOL) prog show pinned /sys/fs/bpf/hello_prog
+    sudo rm -f /sys/fs/bpf/hello_prog
+
+# 清理
+clean:
+    rm -f *.o $(USERSPACE_BIN) $(HEADERS)/vmlinux.h
+
+# 初始化 Go 模組
+init:
+    $(GO) mod init ebpf-hello-world
+    $(GO) get github.com/aquasecurity/libbpfgo@latest
+
+# 幫助
+help:
+    @echo "可用目標："
+    @echo "  all        - 編譯所有程式"
+    @echo "  kernel     - 編譯 eBPF 程式"
+    @echo "  userspace  - 編譯使用者空間程式" 
+    @echo "  run        - 執行程式"
+    @echo "  info       - 顯示 eBPF 程式資訊"
+    @echo "  clean      - 清理建置檔案"
+    @echo "  init       - 初始化 Go 模組"
+</code></pre>
+<h3 id="第五步編寫-go-載入程式"><a class="header" href="#第五步編寫-go-載入程式">第五步：編寫 Go 載入程式</a></h3>
+<pre><code class="language-go">// src/userspace/main.go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+    "os"
+    "os/signal"
+    "syscall"
+    "time"
+
+    bpf "github.com/aquasecurity/libbpfgo"
+)
+
+func main() {
+    // 檢查 root 權限
+    if os.Geteuid() != 0 {
+        log.Fatal("此程式需要 root 權限執行")
+    }
+
+    // 載入 eBPF 程式
+    bpfModule, err := bpf.NewModuleFromFile("hello.bpf.o")
+    if err != nil {
+        log.Fatalf("載入 eBPF 模組失敗: %v", err)
+    }
+    defer bpfModule.Close()
+
+    // 載入程式到內核
+    if err := bpfModule.BPFLoadObject(); err != nil {
+        log.Fatalf("載入 eBPF 物件失敗: %v", err)
+    }
+
+    fmt.Println("✓ eBPF 程式載入成功")
+
+    // 獲取並附加追蹤點程式
+    progOpenat, err := bpfModule.GetProgram("trace_openat")
+    if err != nil {
+        log.Fatalf("獲取 trace_openat 程式失敗: %v", err)
+    }
+
+    progWrite, err := bpfModule.GetProgram("trace_write")
+    if err != nil {
+        log.Fatalf("獲取 trace_write 程式失敗: %v", err)
+    }
+
+    progKprobe, err := bpfModule.GetProgram("kprobe_openat")
+    if err != nil {
+        log.Fatalf("獲取 kprobe_openat 程式失敗: %v", err)
+    }
+
+    // 附加到追蹤點
+    linkOpenat, err := progOpenat.AttachTracepoint(&amp;bpf.TracepointOpts{
+        Group: "syscalls",
+        Name:  "sys_enter_openat",
+    })
+    if err != nil {
+        log.Fatalf("附加 openat 追蹤點失敗: %v", err)
+    }
+    defer linkOpenat.Close()
+
+    linkWrite, err := progWrite.AttachTracepoint(&amp;bpf.TracepointOpts{
+        Group: "syscalls", 
+        Name:  "sys_enter_write",
+    })
+    if err != nil {
+        log.Fatalf("附加 write 追蹤點失敗: %v", err)
+    }
+    defer linkWrite.Close()
+
+    // 附加 kprobe
+    linkKprobe, err := progKprobe.AttachKprobe(&amp;bpf.KprobeOpts{
+        Symbol: "do_sys_openat2",
+    })
+    if err != nil {
+        log.Fatalf("附加 kprobe 失敗: %v", err)
+    }
+    defer linkKprobe.Close()
+
+    fmt.Println("✓ 所有程式附加成功")
+    fmt.Println("正在追蹤系統呼叫...")
+    fmt.Println("請在另一個終端執行一些檔案操作，如：")
+    fmt.Println("  ls /tmp")
+    fmt.Println("  echo 'test' &gt; /tmp/test.txt")
+    fmt.Println("  cat /tmp/test.txt")
+    fmt.Println()
+    fmt.Println("檢視輸出：sudo cat /sys/kernel/debug/tracing/trace_pipe")
+    fmt.Println("按 Ctrl+C 退出...")
+
+    // 設定信號處理
+    ctx, cancel := context.WithCancel(context.Background())
+    defer cancel()
+
+    sigChan := make(chan os.Signal, 1)
+    signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+    // 定期輸出統計資訊
+    ticker := time.NewTicker(5 * time.Second)
+    defer ticker.Stop()
+
+    startTime := time.Now()
+
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case sig := &lt;-sigChan:
+            fmt.Printf("\n收到信號 %v，正在退出...\n", sig)
+            cancel()
+        case &lt;-ticker.C:
+            uptime := time.Since(startTime)
+            fmt.Printf("程式運行時間: %v\n", uptime.Round(time.Second))
+        }
+    }
+}
+</code></pre>
+<h3 id="第六步初始化和建置"><a class="header" href="#第六步初始化和建置">第六步：初始化和建置</a></h3>
+<pre><code class="language-bash"># 初始化 Go 模組
+make init
+
+# 建置所有組件
+make all
+
+# 檢查建置結果
+ls -la *.o bin/
+</code></pre>
+<h3 id="第七步執行程式"><a class="header" href="#第七步執行程式">第七步：執行程式</a></h3>
+<pre><code class="language-bash"># 執行 Hello World 程式（需要 root 權限）
+sudo make run
+</code></pre>
+<p>在另一個終端中，執行一些檔案操作來觸發追蹤：</p>
+<pre><code class="language-bash"># 在另一個終端執行
+ls /tmp
+echo "Hello eBPF!" &gt; /tmp/test.txt
+cat /tmp/test.txt
+rm /tmp/test.txt
+</code></pre>
+<h3 id="第八步觀察輸出"><a class="header" href="#第八步觀察輸出">第八步：觀察輸出</a></h3>
+<p>在第三個終端中觀察 eBPF 程式的輸出：</p>
+<pre><code class="language-bash"># 觀察追蹤輸出
+sudo cat /sys/kernel/debug/tracing/trace_pipe
+</code></pre>
+<p>你應該看到類似這樣的輸出：</p>
+<pre><code>bash-1234  [001] .... 12345.678901: bpf_trace_printk: Hello from eBPF! PID=1234, TID=1234, UID=1000, COMM=bash
+bash-1234  [001] .... 12345.678902: bpf_trace_printk: Opening file: /tmp/test.txt (dfd=-100)
+cat-1235   [002] .... 12345.678903: bpf_trace_printk: Write syscall #1
+cat-1235   [002] .... 12345.678904: bpf_trace_printk: Hello from eBPF! PID=1235, TID=1235, UID=1000, COMM=cat
+</code></pre>
+<h2 id="深度分析hello-world-程式的工作原理"><a class="header" href="#深度分析hello-world-程式的工作原理">深度分析：Hello World 程式的工作原理</a></h2>
+<h3 id="1-sec-宏的作用"><a class="header" href="#1-sec-宏的作用">1. SEC() 宏的作用</a></h3>
+<pre><code class="language-c">SEC("tp/syscalls/sys_enter_openat")
+</code></pre>
+<p>SEC() 宏告訴編譯器和載入器：</p>
+<ul>
+<li>這是一個 eBPF 程式</li>
+<li>程式類型是追蹤點（tracepoint）</li>
+<li>要附加到 <code>syscalls/sys_enter_openat</code> 追蹤點</li>
+</ul>
+<h3 id="2-context-結構"><a class="header" href="#2-context-結構">2. Context 結構</a></h3>
+<p>不同類型的 eBPF 程式有不同的 Context：</p>
+<pre><code class="language-c">// 追蹤點程式的 Context
+struct trace_event_raw_sys_enter *ctx
+
+// kprobe 程式的 Context  
+struct pt_regs *ctx
+
+// XDP 程式的 Context
+struct xdp_md *ctx
+</code></pre>
+<h3 id="3-helper-函數的使用"><a class="header" href="#3-helper-函數的使用">3. Helper 函數的使用</a></h3>
+<p>我們使用了幾個重要的 helper 函數：</p>
+<pre><code class="language-c">// 獲取程序 ID 和線程 ID
+u64 pid_tgid = bpf_get_current_pid_tgid();
+
+// 獲取程序名稱
+bpf_get_current_comm(&amp;comm, sizeof(comm));
+
+// 讀取使用者空間字串
+bpf_probe_read_user_str(fname, sizeof(fname), filename);
+
+// 輸出除錯資訊
+bpf_printk("格式化字串", 參數...);
+</code></pre>
+<h3 id="4-go-載入器的工作"><a class="header" href="#4-go-載入器的工作">4. Go 載入器的工作</a></h3>
+<p>Go 程式的主要職責：</p>
+<ol>
+<li><strong>載入模組</strong>：讀取 .o 檔案</li>
+<li><strong>載入物件</strong>：呼叫 BPF 系統呼叫</li>
+<li><strong>獲取程式</strong>：找到特定的 eBPF 程式</li>
+<li><strong>附加程式</strong>：將程式附加到 Hook 點</li>
+<li><strong>管理生命週期</strong>：處理信號和清理</li>
+</ol>
+<h2 id="實戰應用改進和擴展"><a class="header" href="#實戰應用改進和擴展">實戰應用：改進和擴展</a></h2>
+<h3 id="1-新增-maps-支援"><a class="header" href="#1-新增-maps-支援">1. 新增 Maps 支援</a></h3>
+<p>讓我們改進程式，新增一個 Map 來統計檔案操作：</p>
+<pre><code class="language-c">// src/kernel/hello_with_maps.bpf.c
+#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+
+// 定義一個 Hash Map 來統計檔案操作
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 10000);
+    __type(key, u32);    // PID
+    __type(value, u64);  // 計數
+} file_ops_count SEC(".maps");
+
+// 定義一個陣列 Map 來儲存統計資訊
+struct file_stats {
+    u64 total_opens;
+    u64 total_writes;
+    u64 total_reads;
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, u32);
+    __type(value, struct file_stats);
+} global_stats SEC(".maps");
+
+char LICENSE[] SEC("license") = "GPL";
+
+SEC("tp/syscalls/sys_enter_openat")
+int trace_openat_with_stats(struct trace_event_raw_sys_enter *ctx)
+{
+    u32 pid = bpf_get_current_pid_tgid() &gt;&gt; 32;
+    u64 *count;
+    
+    // 更新每個程序的計數
+    count = bpf_map_lookup_elem(&amp;file_ops_count, &amp;pid);
+    if (count) {
+        __sync_fetch_and_add(count, 1);
+    } else {
+        u64 initial_count = 1;
+        bpf_map_update_elem(&amp;file_ops_count, &amp;pid, &amp;initial_count, BPF_ANY);
+    }
+    
+    // 更新全局統計
+    u32 key = 0;
+    struct file_stats *stats = bpf_map_lookup_elem(&amp;global_stats, &amp;key);
+    if (stats) {
+        __sync_fetch_and_add(&amp;stats-&gt;total_opens, 1);
+    } else {
+        struct file_stats initial_stats = {1, 0, 0};
+        bpf_map_update_elem(&amp;global_stats, &amp;key, &amp;initial_stats, BPF_ANY);
+    }
+    
+    // 獲取檔案名稱並輸出
+    char comm[16];
+    bpf_get_current_comm(&amp;comm, sizeof(comm));
+    
+    bpf_printk("PID %d (%s) opened file, total opens: %llu\n", 
+               pid, comm, stats ? stats-&gt;total_opens : 1);
+    
+    return 0;
+}
+</code></pre>
+<p>對應的 Go 程式讀取 Map 資料：</p>
+<pre><code class="language-go">// src/userspace/main_with_maps.go
+package main
+
+import (
+    "fmt"
+    "log"
+    "os"
+    "time"
+    "unsafe"
+
+    bpf "github.com/aquasecurity/libbpfgo"
+)
+
+type FileStats struct {
+    TotalOpens uint64
+    TotalWrites uint64
+    TotalReads uint64
+}
+
+func main() {
+    if os.Geteuid() != 0 {
+        log.Fatal("需要 root 權限")
+    }
+
+    // 載入程式
+    bpfModule, err := bpf.NewModuleFromFile("hello_with_maps.bpf.o")
+    if err != nil {
+        log.Fatalf("載入失敗: %v", err)
+    }
+    defer bpfModule.Close()
+
+    if err := bpfModule.BPFLoadObject(); err != nil {
+        log.Fatalf("載入物件失敗: %v", err)
+    }
+
+    // 附加程式
+    prog, err := bpfModule.GetProgram("trace_openat_with_stats")
+    if err != nil {
+        log.Fatalf("獲取程式失敗: %v", err)
+    }
+
+    link, err := prog.AttachTracepoint(&amp;bpf.TracepointOpts{
+        Group: "syscalls",
+        Name:  "sys_enter_openat",
+    })
+    if err != nil {
+        log.Fatalf("附加失敗: %v", err)
+    }
+    defer link.Close()
+
+    // 獲取 Maps
+    fileOpsMap, err := bpfModule.GetMap("file_ops_count")
+    if err != nil {
+        log.Fatalf("獲取 map 失敗: %v", err)
+    }
+
+    globalStatsMap, err := bpfModule.GetMap("global_stats")
+    if err != nil {
+        log.Fatalf("獲取 stats map 失敗: %v", err)
+    }
+
+    fmt.Println("eBPF 程式啟動，監控檔案操作...")
+
+    // 定期讀取統計資訊
+    ticker := time.NewTicker(3 * time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case &lt;-ticker.C:
+            fmt.Println("\n=== 統計資訊 ===")
+            
+            // 讀取全局統計
+            key := uint32(0)
+            statsBytes, err := globalStatsMap.GetValue(unsafe.Pointer(&amp;key))
+            if err == nil &amp;&amp; len(statsBytes) == int(unsafe.Sizeof(FileStats{})) {
+                stats := (*FileStats)(unsafe.Pointer(&amp;statsBytes[0]))
+                fmt.Printf("總檔案開啟次數: %d\n", stats.TotalOpens)
+            }
+            
+            // 讀取前幾個程序的統計
+            fmt.Println("\n各程序檔案操作次數:")
+            iterator := fileOpsMap.Iterator()
+            count := 0
+            for iterator.Next() &amp;&amp; count &lt; 5 {
+                keyBytes := iterator.Key()
+                valueBytes, _ := iterator.Value()
+                
+                if len(keyBytes) == 4 &amp;&amp; len(valueBytes) == 8 {
+                    pid := *(*uint32)(unsafe.Pointer(&amp;keyBytes[0]))
+                    ops := *(*uint64)(unsafe.Pointer(&amp;valueBytes[0]))
+                    fmt.Printf("  PID %d: %d 次操作\n", pid, ops)
+                    count++
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="2-新增過濾機制"><a class="header" href="#2-新增過濾機制">2. 新增過濾機制</a></h3>
+<p>我們可以新增過濾，只監控特定的程序：</p>
+<pre><code class="language-c">// 只監控特定程序名稱
+SEC("tp/syscalls/sys_enter_openat")
+int trace_filtered_openat(struct trace_event_raw_sys_enter *ctx)
+{
+    char comm[16];
+    bpf_get_current_comm(&amp;comm, sizeof(comm));
+    
+    // 只監控 bash 和 cat
+    if (comm[0] == 'b' &amp;&amp; comm[1] == 'a' &amp;&amp; comm[2] == 's' &amp;&amp; comm[3] == 'h') {
+        // bash
+    } else if (comm[0] == 'c' &amp;&amp; comm[1] == 'a' &amp;&amp; comm[2] == 't') {
+        // cat
+    } else {
+        return 0; // 忽略其他程序
+    }
+    
+    bpf_printk("Filtered: %s opened a file\n", comm);
+    return 0;
+}
+</code></pre>
+<h2 id="疑難排解指南"><a class="header" href="#疑難排解指南">疑難排解指南</a></h2>
+<h3 id="常見編譯錯誤"><a class="header" href="#常見編譯錯誤">常見編譯錯誤</a></h3>
+<ol>
+<li><strong>找不到 vmlinux.h</strong></li>
+</ol>
+<pre><code class="language-bash"># 解決方法：重新生成
+make vmlinux.h
+</code></pre>
+<ol start="2">
+<li><strong>BPF helper 函數未定義</strong></li>
+</ol>
+<pre><code class="language-bash"># 檢查 libbpf 版本
+pkg-config --modversion libbpf
+
+# 更新到最新版本
+sudo apt update &amp;&amp; sudo apt upgrade libbpf-dev
+</code></pre>
+<ol start="3">
+<li><strong>載入失敗</strong></li>
+</ol>
+<pre><code class="language-bash"># 檢查內核支援
+grep CONFIG_BPF /boot/config-$(uname -r)
+
+# 檢查權限
+sudo dmesg | grep bpf
+</code></pre>
+<h3 id="除錯技巧"><a class="header" href="#除錯技巧">除錯技巧</a></h3>
+<ol>
+<li><strong>檢視 Verifier 日誌</strong></li>
+</ol>
+<pre><code class="language-bash"># 啟用詳細 verifier 日誌
+echo 2 | sudo tee /proc/sys/kernel/bpf_verbosity
+</code></pre>
+<ol start="2">
+<li><strong>使用 bpftool 除錯</strong></li>
+</ol>
+<pre><code class="language-bash"># 檢視載入的程式
+sudo bpftool prog list
+
+# 檢視程式詳細資訊
+sudo bpftool prog show id &lt;ID&gt; --pretty
+
+# 反組譯程式
+sudo bpftool prog dump xlated id &lt;ID&gt;
+</code></pre>
+<h2 id="總結"><a class="header" href="#總結">總結</a></h2>
+<p>今天我們成功編寫並執行了第一個 eBPF 程式！我們學習了：</p>
+<ol>
+<li><strong>eBPF 程式結構</strong>：SEC() 宏、helper 函數、授權聲明</li>
+<li><strong>編譯流程</strong>：從 C 源碼到 eBPF 字節碼</li>
+<li><strong>Go 載入器</strong>：使用 libbpfgo 管理 eBPF 程式</li>
+<li><strong>實際應用</strong>：系統呼叫追蹤和統計</li>
+<li><strong>進階特性</strong>：Maps 的使用和資料共享</li>
+</ol>
+<p>這個 Hello World 程式為我們後續的學習奠定了基礎。在下一篇文章中，我們將深入探討 eBPF Maps，學習如何在內核和使用者空間之間高效地共享資料。</p>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day06.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day06.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

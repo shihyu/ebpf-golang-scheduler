@@ -1,0 +1,401 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 27 - 可插拔式排程器 - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-27"><a class="header" href="#day-27">Day 27:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10394539">https://ithelp.ithome.com.tw/articles/10394539</a></li>
+<li>發布日期：2025-10-07</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<p>sched_ext 的衍生物基本上都使用 GPL 授權，因為 GPL 授權較為嚴格，許多公司可能會因為不想揭露其商業機密而不採用 sched_ext 或是 Gthulhu。</p>
+<p>為了克服這個問題，我採納了 Jserv 老師的提議，將 Gthulhu 於 User-Space 的核心實作抽離出來，改以更為寬鬆的 Apache 2.0 授權。這讓使用者需要一定程度客製化私有排程器時不需要將修改的部分開放大眾存取。</p>
+<pre><code class="language-go">type CustomScheduler interface {
+    // Drain the queued task from eBPF and return the number of tasks drained
+    DrainQueuedTask(s Sched) int
+    // Select a task from the queued tasks and return it
+    SelectQueuedTask(s Sched) *models.QueuedTask
+    // Select a CPU for the given queued task, After selecting the CPU, the task will be dispatched to that CPU by Scheduler
+    SelectCPU(s Sched, t *models.QueuedTask) (error, int32)
+    // Determine the time slice for the given task
+    DetermineTimeSlice(s Sched, t *models.QueuedTask) uint64
+    // Get the number of objects in the pool (waiting to be dispatched)
+    // GetPoolCount will be called by the scheduler to notify the number of tasks waiting to be dispatched (NotifyComplete)
+    GetPoolCount() uint64
+}
+</code></pre>
+<p>只要滿足以上 interface 的定義，就能替換掉 Gthulhu 的預設排程行為（vtime-based scheduler）。<br />
+需要注意的是，上列的幾個 API 需要傳入 <code>Sched</code> instance：</p>
+<pre><code class="language-go">type Sched interface {
+    DequeueTask(task *models.QueuedTask)
+    DefaultSelectCPU(t *models.QueuedTask) (error, int32)
+}
+</code></pre>
+<ul>
+<li><code>DequeueTask</code> 由 Gthulhu 實作，負責從 eBPF Map 將待排程的任務取出。</li>
+<li><code>DefaultSelectCPU</code> 則會呼叫預設的 select cpu hook，這部分可自行替換。</li>
+</ul>
+<p>此外，因為將核心實作抽離了，plugin 這個套件本身並不依賴 libbpfgo/scx/libbpf，也不需要 cgo。<br />
+這讓測試變得更加容易：</p>
+<pre><code class="language-go">// MockScheduler implements the plugin.Sched interface for testing
+type MockScheduler struct {
+    taskQueue     []*models.QueuedTask
+    queueIndex    int
+    cpuAllocated  map[int32]int32 // PID -&gt; CPU mapping
+    defaultCPU    int32
+    dequeueCount  int
+    selectCPUCall int
+}
+
+// Compile-time check that MockScheduler implements plugin.Sched
+var _ plugin.Sched = (*MockScheduler)(nil)
+
+// NewMockScheduler creates a new mock scheduler for testing
+func NewMockScheduler() *MockScheduler {
+    return &amp;MockScheduler{
+        taskQueue:    make([]*models.QueuedTask, 0),
+        queueIndex:   0,
+        cpuAllocated: make(map[int32]int32),
+        defaultCPU:   0,
+    }
+}
+
+// EnqueueTask adds a task to the mock scheduler's queue
+func (m *MockScheduler) EnqueueTask(task *models.QueuedTask) {
+    m.taskQueue = append(m.taskQueue, task)
+}
+
+// DequeueTask implements plugin.Sched.DequeueTask
+func (m *MockScheduler) DequeueTask(task *models.QueuedTask) {
+    m.dequeueCount++
+    if m.queueIndex &gt;= len(m.taskQueue) {
+        // No more tasks, return sentinel value
+        task.Pid = -1
+        return
+    }
+
+    // Copy the task from queue
+    qt := m.taskQueue[m.queueIndex]
+    *task = *qt
+    m.queueIndex++
+}
+
+// DefaultSelectCPU implements plugin.Sched.DefaultSelectCPU
+func (m *MockScheduler) DefaultSelectCPU(t *models.QueuedTask) (error, int32) {
+    m.selectCPUCall++
+    // Simple round-robin CPU selection
+    cpu := m.defaultCPU
+    m.defaultCPU = (m.defaultCPU + 1) % 4 // Assume 4 CPUs
+    m.cpuAllocated[t.Pid] = cpu
+    return nil, cpu
+}
+
+// Reset resets the mock scheduler state
+func (m *MockScheduler) Reset() {
+    m.taskQueue = make([]*models.QueuedTask, 0)
+    m.queueIndex = 0
+    m.cpuAllocated = make(map[int32]int32)
+    m.defaultCPU = 0
+    m.dequeueCount = 0
+    m.selectCPUCall = 0
+}
+</code></pre>
+<p>在測試檔案中，我們預先定義好 MockScheduler 的行為，便能夠在沒有 eBPF 程式載入的前提下對 Gthulhu plugin 進行測試：</p>
+<pre><code class="language-go">func TestXXX(t *testing.T) {
+    // Create plugin instance
+    gthulhuPlugin := NewGthulhuPlugin(5000*1000, 500*1000)
+
+    // Create mock scheduler
+    mockSched := NewMockScheduler()
+
+    t.Run("MultipleTasksWorkflow", func(t *testing.T) {
+        mockSched.Reset()
+        gthulhuPlugin = NewGthulhuPlugin(5000*1000, 500*1000) // Reset plugin
+
+        // Create multiple tasks with different priorities
+        tasks := []*models.QueuedTask{
+            {Pid: 100, Weight: 100, Vtime: 0, Tgid: 100, StartTs: 1000, StopTs: 2000},
+            {Pid: 200, Weight: 150, Vtime: 0, Tgid: 200, StartTs: 1500, StopTs: 2500},
+            {Pid: 300, Weight: 80, Vtime: 0, Tgid: 300, StartTs: 2000, StopTs: 3000},
+        }
+
+        // Enqueue all tasks
+        for _, task := range tasks {
+            mockSched.EnqueueTask(task)
+        }
+
+        // Drain all tasks
+        drained := gthulhuPlugin.DrainQueuedTask(mockSched)
+        if drained != 3 {
+            t.Errorf("DrainQueuedTask = %d; want 3", drained)
+        }
+
+        // Verify pool count
+        if gthulhuPlugin.GetPoolCount() != 3 {
+            t.Errorf("GetPoolCount = %d; want 3", gthulhuPlugin.GetPoolCount())
+        }
+
+        // Process all tasks
+        processedTasks := make([]*models.QueuedTask, 0)
+        for gthulhuPlugin.GetPoolCount() &gt; 0 {
+            task := gthulhuPlugin.SelectQueuedTask(mockSched)
+            if task == nil {
+                t.Fatal("SelectQueuedTask returned nil while pool count &gt; 0")
+            }
+
+            // Select CPU and determine time slice
+            err, cpu := gthulhuPlugin.SelectCPU(mockSched, task)
+            if err != nil {
+                t.Errorf("SelectCPU error: %v", err)
+            }
+            if cpu &lt; 0 {
+                t.Errorf("Invalid CPU selected: %d", cpu)
+            }
+
+            _ = gthulhuPlugin.DetermineTimeSlice(mockSched, task)
+            processedTasks = append(processedTasks, task)
+        }
+
+        // Verify all tasks were processed
+        if len(processedTasks) != 3 {
+            t.Errorf("Processed tasks = %d; want 3", len(processedTasks))
+        }
+
+        // Verify pool is empty
+        if gthulhuPlugin.GetPoolCount() != 0 {
+            t.Errorf("Final GetPoolCount = %d; want 0", gthulhuPlugin.GetPoolCount())
+        }
+    })
+}
+</code></pre>
+<p>plugin pattern 為 Gthulhu 帶來了多變的靈活性。我們將在下一篇文章中嘗試實作一個簡易的 scheduler！</p>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day26.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day28.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day26.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day28.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

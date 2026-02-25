@@ -1,0 +1,741 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 07 - eBPF 網路程式設計入門 - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-7"><a class="header" href="#day-7">Day 7:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10382013">https://ithelp.ithome.com.tw/articles/10382013</a></li>
+<li>發布日期：2025-09-17</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<h2 id="前言"><a class="header" href="#前言">前言</a></h2>
+<p>在前面的文章中，我們已經掌握了 eBPF 的基礎概念和 Maps 的使用方法。從本篇開始，我們將進入 eBPF 的實際應用領域。首先要介紹的是 XDP（eXpress Data Path），這是 eBPF 在網路程式設計中最重要的應用之一。</p>
+<p>XDP 讓我們能夠在網路封包進入內核網路堆疊之前就進行處理，這帶來了前所未有的高效能網路處理能力。在本篇文章中，我們將深入理解 XDP 的工作原理，並實作一個簡單的封包過濾器。</p>
+<h2 id="xdp-技術概述"><a class="header" href="#xdp-技術概述">XDP 技術概述</a></h2>
+<h3 id="什麼是-xdp"><a class="header" href="#什麼是-xdp">什麼是 XDP？</a></h3>
+<p>XDP（eXpress Data Path）是一種基於 eBPF 技術的高效能網路資料路徑。它的核心特點是：</p>
+<ol>
+<li><strong>極早期處理</strong>：在封包進入內核網路堆疊之前處理</li>
+<li><strong>零拷貝</strong>：直接在網卡驅動層面操作封包</li>
+<li><strong>高效能</strong>：接近 DPDK 的效能表現</li>
+<li><strong>靈活性</strong>：保持內核的完整網路功能</li>
+</ol>
+<h3 id="xdp-在網路堆疊中的位置"><a class="header" href="#xdp-在網路堆疊中的位置">XDP 在網路堆疊中的位置</a></h3>
+<pre><code>┌─────────────────┐
+│   User Space    │ ← 應用程式
+└─────────────────┘
+┌─────────────────┐
+│   Socket Layer  │ ← TCP/UDP Socket
+└─────────────────┘
+┌─────────────────┐
+│  Network Stack  │ ← IP/TCP/UDP 處理
+└─────────────────┘
+┌─────────────────┐
+│   XDP Hook      │ ← XDP 程式在這裡執行
+└─────────────────┘
+┌─────────────────┐
+│  Network Driver │ ← 網卡驅動
+└─────────────────┘
+┌─────────────────┐
+│  Network Card   │ ← 硬體網卡
+└─────────────────┘
+</code></pre>
+<h2 id="xdp-程式的返回值"><a class="header" href="#xdp-程式的返回值">XDP 程式的返回值</a></h2>
+<p>XDP 程式必須返回一個 action code，告訴內核如何處理封包：</p>
+<pre><code class="language-c">// XDP action code
+enum xdp_action {
+    XDP_ABORTED = 0,    // 異常終止，丟棄封包並記錄
+    XDP_DROP,           // 丟棄封包
+    XDP_PASS,           // 將封包傳遞給網路堆疊
+    XDP_TX,             // 從同一網卡傳送封包
+    XDP_REDIRECT,       // 重定向到其他網卡或 CPU
+};
+</code></pre>
+<h3 id="action-code-詳解"><a class="header" href="#action-code-詳解">action code 詳解</a></h3>
+<ol>
+<li><strong>XDP_DROP</strong>：最常用的動作，用於 DDoS 防護或惡意流量過濾</li>
+<li><strong>XDP_PASS</strong>：允許封包正常進入網路堆疊</li>
+<li><strong>XDP_TX</strong>：用於實現反射攻擊防護或負載均衡</li>
+<li><strong>XDP_REDIRECT</strong>：用於流量轉發或負載分散</li>
+<li><strong>XDP_ABORTED</strong>：錯誤處理，很少使用</li>
+</ol>
+<h2 id="實作簡單的封包過濾器"><a class="header" href="#實作簡單的封包過濾器">實作：簡單的封包過濾器</a></h2>
+<p>讓我們實作一個簡單的 XDP 程式，用來過濾特定的 IP 位址。</p>
+<h3 id="ebpf-程式實作"><a class="header" href="#ebpf-程式實作">eBPF 程式實作</a></h3>
+<p>首先建立 <code>packet_filter.bpf.c</code>：</p>
+<pre><code class="language-c">#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/in.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_endian.h&gt;
+
+// 統計 Map
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 256);
+    __type(key, __u32);
+    __type(value, __u64);
+} stats_map SEC(".maps");
+
+// 被阻擋的 IP 列表
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);
+    __type(value, __u8);
+} blocked_ips SEC(".maps");
+
+// 統計類型
+enum {
+    STAT_RX_PACKETS = 0,
+    STAT_RX_BYTES,
+    STAT_DROPPED_PACKETS,
+    STAT_DROPPED_BYTES,
+    STAT_PASSED_PACKETS,
+    STAT_PASSED_BYTES,
+};
+
+static __always_inline void update_stats(__u32 key, __u64 bytes)
+{
+    __u64 *value = bpf_map_lookup_elem(&amp;stats_map, &amp;key);
+    if (value) {
+        __sync_fetch_and_add(value, bytes);
+    }
+}
+
+SEC("xdp")
+int packet_filter(struct xdp_md *ctx)
+{
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+    void *data = (void *)(long)ctx-&gt;data;
+    
+    // 檢查乙太網路標頭
+    struct ethhdr *eth = data;
+    if (data + sizeof(*eth) &gt; data_end) {
+        return XDP_ABORTED;
+    }
+    
+    // 只處理 IPv4 封包
+    if (bpf_ntohs(eth-&gt;h_proto) != ETH_P_IP) {
+        return XDP_PASS;
+    }
+    
+    // 檢查 IP 標頭
+    struct iphdr *ip = data + sizeof(*eth);
+    if (data + sizeof(*eth) + sizeof(*ip) &gt; data_end) {
+        return XDP_ABORTED;
+    }
+    
+    __u32 packet_size = data_end - data;
+    __u32 src_ip = ip-&gt;saddr;
+    
+    // 更新接收統計
+    update_stats(STAT_RX_PACKETS, 1);
+    update_stats(STAT_RX_BYTES, packet_size);
+    
+    // 檢查是否為被阻擋的 IP
+    __u8 *blocked = bpf_map_lookup_elem(&amp;blocked_ips, &amp;src_ip);
+    if (blocked) {
+        // 更新丟棄統計
+        update_stats(STAT_DROPPED_PACKETS, 1);
+        update_stats(STAT_DROPPED_BYTES, packet_size);
+        
+        bpf_printk("Blocked packet from IP: %pI4", &amp;src_ip);
+        return XDP_DROP;
+    }
+    
+    // 更新通過統計
+    update_stats(STAT_PASSED_PACKETS, 1);
+    update_stats(STAT_PASSED_BYTES, packet_size);
+    
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";
+</code></pre>
+<h3 id="go-語言載入器實作"><a class="header" href="#go-語言載入器實作">Go 語言載入器實作</a></h3>
+<p>建立 <code>main.go</code>：</p>
+<pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "log"
+    "net"
+    "os"
+    "os/signal"
+    "syscall"
+    "time"
+    "unsafe"
+
+    "github.com/aquasecurity/libbpfgo"
+)
+
+const (
+    STAT_RX_PACKETS = iota
+    STAT_RX_BYTES
+    STAT_DROPPED_PACKETS
+    STAT_DROPPED_BYTES
+    STAT_PASSED_PACKETS
+    STAT_PASSED_BYTES
+)
+
+type PacketFilter struct {
+    module *libbpfgo.Module
+    link   *libbpfgo.BPFLink
+}
+
+func NewPacketFilter(objPath, ifaceName string) (*PacketFilter, error) {
+    // 載入 eBPF 物件
+    module, err := libbpfgo.NewModuleFromFile(objPath)
+    if err != nil {
+        return nil, fmt.Errorf("failed to load BPF object: %v", err)
+    }
+
+    if err := module.BPFLoadObject(); err != nil {
+        return nil, fmt.Errorf("failed to load BPF object: %v", err)
+    }
+
+    // 取得程式
+    prog, err := module.GetProgram("packet_filter")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get BPF program: %v", err)
+    }
+
+    // 附加到網路介面
+    link, err := prog.AttachXDP(ifaceName)
+    if err != nil {
+        return nil, fmt.Errorf("failed to attach XDP program: %v", err)
+    }
+
+    return &amp;PacketFilter{
+        module: module,
+        link:   link,
+    }, nil
+}
+
+func (pf *PacketFilter) AddBlockedIP(ip string) error {
+    ipAddr := net.ParseIP(ip)
+    if ipAddr == nil {
+        return fmt.Errorf("invalid IP address: %s", ip)
+    }
+
+    // 轉換為 uint32 (little endian)
+    ipv4 := ipAddr.To4()
+    if ipv4 == nil {
+        return fmt.Errorf("not an IPv4 address: %s", ip)
+    }
+
+    ipUint32 := *(*uint32)(unsafe.Pointer(&amp;ipv4[0]))
+    
+    blockedMap, err := pf.module.GetMap("blocked_ips")
+    if err != nil {
+        return fmt.Errorf("failed to get blocked_ips map: %v", err)
+    }
+
+    key := ipUint32
+    value := uint8(1)
+
+    if err := blockedMap.Update(unsafe.Pointer(&amp;key), unsafe.Pointer(&amp;value)); err != nil {
+        return fmt.Errorf("failed to update blocked_ips map: %v", err)
+    }
+
+    fmt.Printf("Added blocked IP: %s\n", ip)
+    return nil
+}
+
+func (pf *PacketFilter) GetStats() (map[string]uint64, error) {
+    statsMap, err := pf.module.GetMap("stats_map")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get stats_map: %v", err)
+    }
+
+    stats := make(map[string]uint64)
+    statNames := []string{
+        "rx_packets", "rx_bytes", "dropped_packets", 
+        "dropped_bytes", "passed_packets", "passed_bytes",
+    }
+
+    for i, name := range statNames {
+        key := uint32(i)
+        value, err := statsMap.GetValue(unsafe.Pointer(&amp;key))
+        if err != nil {
+            continue
+        }
+
+        // 對於 PERCPU_ARRAY，需要計算所有 CPU 的總和
+        cpuCount := len(value) / 8 // 每個 uint64 是 8 bytes
+        total := uint64(0)
+        for j := 0; j &lt; cpuCount; j++ {
+            cpuValue := *(*uint64)(unsafe.Pointer(&amp;value[j*8]))
+            total += cpuValue
+        }
+        stats[name] = total
+    }
+
+    return stats, nil
+}
+
+func (pf *PacketFilter) PrintStats() {
+    stats, err := pf.GetStats()
+    if err != nil {
+        log.Printf("Failed to get stats: %v", err)
+        return
+    }
+
+    fmt.Println("\n=== Packet Filter Statistics ===")
+    fmt.Printf("RX Packets: %d\n", stats["rx_packets"])
+    fmt.Printf("RX Bytes: %d\n", stats["rx_bytes"])
+    fmt.Printf("Dropped Packets: %d\n", stats["dropped_packets"])
+    fmt.Printf("Dropped Bytes: %d\n", stats["dropped_bytes"])
+    fmt.Printf("Passed Packets: %d\n", stats["passed_packets"])
+    fmt.Printf("Passed Bytes: %d\n", stats["passed_bytes"])
+
+    if stats["rx_packets"] &gt; 0 {
+        dropRate := float64(stats["dropped_packets"]) / float64(stats["rx_packets"]) * 100
+        fmt.Printf("Drop Rate: %.2f%%\n", dropRate)
+    }
+}
+
+func (pf *PacketFilter) Close() {
+    if pf.link != nil {
+        pf.link.Destroy()
+    }
+    if pf.module != nil {
+        pf.module.Close()
+    }
+}
+
+func main() {
+    if len(os.Args) != 3 {
+        fmt.Printf("Usage: %s &lt;interface&gt; &lt;blocked_ip&gt;\n", os.Args[0])
+        fmt.Printf("Example: %s eth0 192.168.1.100\n", os.Args[0])
+        os.Exit(1)
+    }
+
+    ifaceName := os.Args[1]
+    blockedIP := os.Args[2]
+
+    // 建立封包過濾器
+    filter, err := NewPacketFilter("packet_filter.bpf.o", ifaceName)
+    if err != nil {
+        log.Fatalf("Failed to create packet filter: %v", err)
+    }
+    defer filter.Close()
+
+    // 新增被阻擋的 IP
+    if err := filter.AddBlockedIP(blockedIP); err != nil {
+        log.Fatalf("Failed to add blocked IP: %v", err)
+    }
+
+    fmt.Printf("XDP packet filter loaded on interface %s\n", ifaceName)
+    fmt.Printf("Blocking traffic from IP: %s\n", blockedIP)
+    fmt.Println("Press Ctrl+C to stop...")
+
+    // 設定信號處理
+    sigChan := make(chan os.Signal, 1)
+    signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+    // 定期顯示統計資訊
+    ticker := time.NewTicker(5 * time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case &lt;-ticker.C:
+            filter.PrintStats()
+        case &lt;-sigChan:
+            fmt.Println("\nShutting down...")
+            filter.PrintStats()
+            return
+        }
+    }
+}
+</code></pre>
+<h3 id="makefile"><a class="header" href="#makefile">Makefile</a></h3>
+<p>建立 <code>Makefile</code>：</p>
+<pre><code class="language-makefile"># XDP Packet Filter Makefile
+
+CLANG ?= clang
+LLVM_STRIP ?= llvm-strip
+ARCH := x86_64
+
+# 輸出檔案
+BPF_OBJ = packet_filter.bpf.o
+TARGET = packet_filter
+
+# 編譯標誌
+CFLAGS := -O2 -g -Wall -Werror
+BPF_CFLAGS := -target bpf -D__TARGET_ARCH_$(ARCH)
+
+# 包含路徑
+INCLUDES := -I/usr/include/$(shell uname -m)-linux-gnu
+
+.PHONY: all clean test
+
+all: $(BPF_OBJ) $(TARGET)
+
+# 編譯 eBPF 程式
+$(BPF_OBJ): packet_filter.bpf.c
+    $(CLANG) $(BPF_CFLAGS) $(INCLUDES) $(CFLAGS) -c $&lt; -o $@
+    $(LLVM_STRIP) -g $@
+
+# 編譯 Go 程式
+$(TARGET): main.go $(BPF_OBJ)
+    go build -o $(TARGET) main.go
+
+# 測試 (需要 root 權限)
+test: $(BPF_OBJ) $(TARGET)
+    @echo "Testing packet filter..."
+    @echo "Note: This requires root privileges and a valid network interface"
+    @echo "Run: sudo ./$(TARGET) &lt;interface&gt; &lt;blocked_ip&gt;"
+
+# 安裝依賴
+deps:
+    go mod init packet-filter
+    go get github.com/aquasecurity/libbpfgo
+
+# 檢查程式
+verify: $(BPF_OBJ)
+    bpftool prog show
+    bpftool map show
+
+clean:
+    rm -f $(BPF_OBJ) $(TARGET)
+    rm -f go.mod go.sum
+
+help:
+    @echo "Available targets:"
+    @echo "  all     - Build eBPF object and Go binary"
+    @echo "  deps    - Install Go dependencies"
+    @echo "  test    - Run test (requires root)"
+    @echo "  verify  - Verify loaded BPF programs"
+    @echo "  clean   - Clean build artifacts"
+    @echo "  help    - Show this help message"
+</code></pre>
+<h2 id="使用與測試"><a class="header" href="#使用與測試">使用與測試</a></h2>
+<h3 id="編譯程式"><a class="header" href="#編譯程式">編譯程式</a></h3>
+<pre><code class="language-bash"># 安裝依賴
+make deps
+
+# 編譯
+make all
+</code></pre>
+<h3 id="執行測試"><a class="header" href="#執行測試">執行測試</a></h3>
+<pre><code class="language-bash"># 需要 root 權限
+sudo ./packet_filter eth0 192.168.1.100
+
+# 或者使用 loopback 介面測試
+sudo ./packet_filter lo 127.0.0.1
+</code></pre>
+<h3 id="測試封包過濾"><a class="header" href="#測試封包過濾">測試封包過濾</a></h3>
+<p>在另一個終端機中：</p>
+<pre><code class="language-bash"># 測試正常流量 (應該通過)
+ping 8.8.8.8
+
+# 從被阻擋的 IP 發送流量 (如果可能的話)
+# 或者使用 hping3 模擬
+sudo hping3 -S -p 80 -a 192.168.1.100 target_ip
+</code></pre>
+<h3 id="xdp-模式比較"><a class="header" href="#xdp-模式比較">XDP 模式比較</a></h3>
+<p>XDP 支援多種載入模式：</p>
+<ol>
+<li>
+<p><strong>Generic XDP (SKB 模式)</strong>：</p>
+<ul>
+<li>相容性最好，但效能較低</li>
+<li>在網路堆疊中較晚執行</li>
+<li>Libbpf-go 目前尚不支援 attch Generic XDP type 的 eBPF program</li>
+</ul>
+</li>
+<li>
+<p><strong>Native XDP (驅動模式)</strong>：</p>
+<ul>
+<li>效能最好，在驅動層面執行</li>
+<li>需要驅動支援</li>
+</ul>
+</li>
+<li>
+<p><strong>Offloaded XDP (硬體模式)</strong>：</p>
+<ul>
+<li>效能最高，在網卡硬體執行</li>
+<li>需要特殊硬體支援</li>
+</ul>
+</li>
+</ol>
+<h2 id="實戰應用場景"><a class="header" href="#實戰應用場景">實戰應用場景</a></h2>
+<h3 id="ddos-防護"><a class="header" href="#ddos-防護">DDoS 防護</a></h3>
+<pre><code class="language-c">// 簡單的速率限制
+struct rate_limit_key {
+    __u32 src_ip;
+    __u32 time_window;
+};
+
+// 實現每秒封包數限制
+if (packet_count &gt; MAX_PPS) {
+    return XDP_DROP;
+}
+</code></pre>
+<h3 id="負載均衡"><a class="header" href="#負載均衡">負載均衡</a></h3>
+<pre><code class="language-c">// 基於 hash 的負載均衡
+__u32 hash = jhash_2words(src_ip, dst_port, 0);
+__u32 backend = hash % num_backends;
+
+// 修改目標 IP
+ip-&gt;daddr = backends[backend];
+// 重新計算 checksum
+return XDP_TX;
+</code></pre>
+<h3 id="流量監控"><a class="header" href="#流量監控">流量監控</a></h3>
+<pre><code class="language-c">// 記錄流量模式
+struct flow_key {
+    __u32 src_ip;
+    __u32 dst_ip;
+    __u16 src_port;
+    __u16 dst_port;
+    __u8 protocol;
+};
+
+// 更新流量統計
+update_flow_stats(&amp;flow_key, packet_size);
+</code></pre>
+<h2 id="總結"><a class="header" href="#總結">總結</a></h2>
+<p>在本篇文章中，我們深入學習了 XDP 技術：</p>
+<ol>
+<li><strong>理解了 XDP 的工作原理</strong>：在網路堆疊早期進行高效能封包處理</li>
+<li><strong>掌握了 XDP 程式的基本結構</strong>：動作代碼、封包解析、邊界檢查</li>
+<li><strong>實作了完整的封包過濾器</strong>：包含統計功能和動態配置</li>
+<li><strong>學習了效能最佳化技巧</strong>：記憶體存取、統計方法、原子操作</li>
+</ol>
+<p>XDP 是 eBPF 在網路領域最重要的應用之一，為高效能網路處理打開了新的可能性。在下一篇文章中，我們將進一步實作一個完整的負載均衡器，展示 XDP 在實際應用中的強大能力。<br />
+在下一篇文章中，我們將使用 XDP 技術實作一個完整的 Tiny Load Balancer，學習如何修改封包內容並實現負載均衡功能。</p>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day06.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day08.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day06.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day08.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

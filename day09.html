@@ -1,0 +1,1151 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 09 - eBPF CO-RE - 30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-9"><a class="header" href="#day-9">Day 9:</a></h1>
+<ul>
+<li>原文：<a href="https://ithelp.ithome.com.tw/articles/10383530">https://ithelp.ithome.com.tw/articles/10383530</a></li>
+<li>發布日期：2025-09-19</li>
+</ul>
+<div class="markdown__style">
+<blockquote>
+<p>如果覺得文章對你有所啟發，可以考慮用 🌟 支持 <a href="https://github.com/Gthulhu/Gthulhu">Gthulhu</a> 專案，短期目標是集齊 300 個 🌟 藉此被 CNCF Landscape 採納 <a href="https://github.com/cncf/landscape/pull/4466">[ref]</a>。</p>
+</blockquote>
+<h2 id="前言"><a class="header" href="#前言">前言</a></h2>
+<p>在前面的文章中，我們體驗了 eBPF 程式的強大功能，但您可能已經注意到一個問題：eBPF 程式在不同的核心版本或系統配置上可能無法正常工作。這是因為核心資料結構在不同版本間可能發生變化，導致程式相容性問題。</p>
+<p>今天我們將深入學習 <strong>CO-RE (Compile Once, Run Everywhere)</strong> 技術，這是解決 eBPF 程式可移植性問題的關鍵技術。通過 CO-RE，我們可以編寫一次 eBPF 程式，然後在任何支援的核心版本上運行。</p>
+<blockquote>
+<p>筆者補充：<br />
+在 CO-RE 出現之前，我們可以使用 BCC 動態的載入 eBPF program 以解決 portability 的問題。但是對於 container-based service 來說，BCC 依賴的 tool chain 實在太大太雜了。因此，eBPF 社群就透過 relocation 的方式使 eBPF 能夠做到 Compile Once, Run Everywhere！但是使用 CO-RE 仍須注意 helper function、kfuncs 以及不同 program type 在跨版本支援度的問題唷。</p>
+</blockquote>
+<h2 id="什麼是-co-re"><a class="header" href="#什麼是-co-re">什麼是 CO-RE？</a></h2>
+<h3 id="核心概念"><a class="header" href="#核心概念">核心概念</a></h3>
+<p>CO-RE 是 eBPF 生態系統中的一項革命性技術，它包含三個核心組件：</p>
+<ol>
+<li><strong>BTF (BPF Type Format)</strong>：核心資料結構的元資料描述</li>
+<li><strong>Libbpf</strong>：使用者空間的重定位庫</li>
+<li><strong>Compiler Built-ins</strong>：編譯器內建的幫助函數</li>
+</ol>
+<h3 id="傳統問題"><a class="header" href="#傳統問題">傳統問題</a></h3>
+<p>在 CO-RE 之前，eBPF 程式面臨以下挑戰：</p>
+<pre><code class="language-c">// 傳統方式：硬編碼偏移量
+struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+pid_t pid = *(pid_t *)((char *)task + 1248); // 偏移量在不同核心版本間可能改變
+</code></pre>
+<p>這種方式的問題：</p>
+<ul>
+<li>偏移量隨核心版本變化</li>
+<li>需要為每個核心版本重新編譯</li>
+<li>維護成本極高</li>
+</ul>
+<h3 id="co-re-解決方案"><a class="header" href="#co-re-解決方案">CO-RE 解決方案</a></h3>
+<pre><code class="language-c">// CO-RE 方式：使用 BPF_CORE_READ
+struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+pid_t pid = BPF_CORE_READ(task, pid); // 自動處理不同核心版本的差異
+</code></pre>
+<p>CO-RE 的優勢：</p>
+<ul>
+<li>編譯一次，到處運行</li>
+<li>自動處理核心版本差異</li>
+<li>程式碼更簡潔易讀</li>
+</ul>
+<h2 id="btf-詳解"><a class="header" href="#btf-詳解">BTF 詳解</a></h2>
+<h3 id="btf-格式"><a class="header" href="#btf-格式">BTF 格式</a></h3>
+<p>BTF 是一種緊湊的元資料格式，描述了 C 資料類型：</p>
+<pre><code class="language-bash"># 查看核心 BTF 資訊
+bpftool btf dump file /sys/kernel/btf/vmlinux format c
+
+# 查看特定結構體
+bpftool btf dump file /sys/kernel/btf/vmlinux | grep "struct task_struct"
+</code></pre>
+<h3 id="btf-生成"><a class="header" href="#btf-生成">BTF 生成</a></h3>
+<pre><code class="language-bash"># 從核心 DWARF 資訊生成 BTF
+pahole --btf_encode_detached vmlinux vmlinux.btf
+
+# 檢查 BTF 格式
+bpftool btf dump file vmlinux.btf format raw
+</code></pre>
+<h3 id="btf-結構示例"><a class="header" href="#btf-結構示例">BTF 結構示例</a></h3>
+<pre><code class="language-c">// BTF 描述的 task_struct 結構
+[1] STRUCT 'task_struct' size=8704 vlen=207
+    'state' type_id=2 bits_offset=0
+    'stack' type_id=3 bits_offset=64
+    'usage' type_id=4 bits_offset=128
+    'flags' type_id=5 bits_offset=160
+    'ptrace' type_id=5 bits_offset=192
+    'on_cpu' type_id=6 bits_offset=224
+    'wake_entry' type_id=7 bits_offset=256
+    'cpu' type_id=8 bits_offset=352
+    'recent_used_cpu' type_id=8 bits_offset=384
+    'pid' type_id=9 bits_offset=1056  // pid 在位置 1056
+    ...
+</code></pre>
+<h2 id="co-re-重定位機制"><a class="header" href="#co-re-重定位機制">CO-RE 重定位機制</a></h2>
+<h3 id="重定位類型"><a class="header" href="#重定位類型">重定位類型</a></h3>
+<p>CO-RE 支持多種重定位類型：</p>
+<ol>
+<li><strong>Field Offset</strong>：欄位偏移量</li>
+<li><strong>Field Size</strong>：欄位大小</li>
+<li><strong>Field Existence</strong>：欄位是否存在</li>
+<li><strong>Type Size</strong>：類型大小</li>
+<li><strong>Enum Value</strong>：列舉值</li>
+</ol>
+<h3 id="重定位範例"><a class="header" href="#重定位範例">重定位範例</a></h3>
+<p>建立 <code>core_example.bpf.c</code>：</p>
+<pre><code class="language-c">#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_core_read.h&gt;
+
+// 傳統方式 vs CO-RE 方式比較
+
+SEC("tp/sched/sched_process_exec")
+int trace_exec_traditional(struct trace_event_raw_sched_process_exec *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // 傳統方式：硬編碼偏移量（危險！）
+    // pid_t pid = *(pid_t *)((char *)task + 1056);
+    
+    return 0;
+}
+
+SEC("tp/sched/sched_process_exec")
+int trace_exec_core(struct trace_event_raw_sched_process_exec *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // CO-RE 方式：自動重定位
+    pid_t pid = BPF_CORE_READ(task, pid);
+    
+    // 檢查欄位是否存在
+    if (bpf_core_field_exists(task-&gt;pid)) {
+        bpf_printk("PID field exists: %d", pid);
+    }
+    
+    // 取得欄位大小
+    size_t pid_size = bpf_core_field_size(task-&gt;pid);
+    bpf_printk("PID field size: %lu", pid_size);
+    
+    return 0;
+}
+
+char _license[] SEC("license") = "GPL";
+</code></pre>
+<h2 id="co-re-巨集詳解"><a class="header" href="#co-re-巨集詳解">CO-RE 巨集詳解</a></h2>
+<h3 id="bpf_core_read-家族"><a class="header" href="#bpf_core_read-家族">BPF_CORE_READ 家族</a></h3>
+<pre><code class="language-c">#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_core_read.h&gt;
+
+SEC("tp/syscalls/sys_enter_openat")
+int trace_openat(struct trace_event_raw_sys_enter *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // 1. BPF_CORE_READ - 讀取單一欄位
+    pid_t pid = BPF_CORE_READ(task, pid);
+    pid_t tgid = BPF_CORE_READ(task, tgid);
+    
+    // 2. BPF_CORE_READ_STR - 讀取字串
+    char comm[16];
+    BPF_CORE_READ_STR(comm, sizeof(comm), task, comm);
+    
+    // 3. BPF_CORE_READ_INTO - 讀取到指定變數
+    pid_t local_pid;
+    BPF_CORE_READ_INTO(&amp;local_pid, task, pid);
+    
+    // 4. BPF_CORE_READ_USER - 讀取使用者空間資料
+    char __user *filename = (char __user *)ctx-&gt;args[1];
+    char filename_buf[256];
+    BPF_CORE_READ_USER_STR(filename_buf, sizeof(filename_buf), filename);
+    
+    bpf_printk("Process %s (PID: %d, TGID: %d) opening: %s", 
+               comm, pid, tgid, filename_buf);
+    
+    return 0;
+}
+</code></pre>
+<h3 id="鏈式讀取"><a class="header" href="#鏈式讀取">鏈式讀取</a></h3>
+<pre><code class="language-c">SEC("tp/sched/sched_process_fork")
+int trace_fork(struct trace_event_raw_sched_process_fork *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // 鏈式讀取：task-&gt;mm-&gt;mmap-&gt;vm_file-&gt;f_path-&gt;dentry-&gt;d_name-&gt;name
+    char *exe_name = BPF_CORE_READ(task, mm, exe_file, f_path.dentry, d_name.name);
+    
+    // 多層指標讀取
+    struct mm_struct *mm = BPF_CORE_READ(task, mm);
+    if (mm) {
+        unsigned long start_brk = BPF_CORE_READ(mm, start_brk);
+        unsigned long brk = BPF_CORE_READ(mm, brk);
+        
+        bpf_printk("Process heap: start=0x%lx, current=0x%lx", start_brk, brk);
+    }
+    
+    return 0;
+}
+</code></pre>
+<h3 id="條件編譯與相容性"><a class="header" href="#條件編譯與相容性">條件編譯與相容性</a></h3>
+<pre><code class="language-c">SEC("tp/sched/sched_process_exit")
+int trace_exit(struct trace_event_raw_sched_process_exit *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // 檢查欄位是否存在
+    if (bpf_core_field_exists(task-&gt;exit_code)) {
+        int exit_code = BPF_CORE_READ(task, exit_code);
+        bpf_printk("Process exit with code: %d", exit_code);
+    } else {
+        bpf_printk("exit_code field not available in this kernel");
+    }
+    
+    // 取得類型大小
+    size_t task_size = bpf_core_type_size(struct task_struct);
+    bpf_printk("task_struct size: %lu bytes", task_size);
+    
+    // 列舉值處理
+    if (bpf_core_enum_value_exists(enum pid_type, PIDTYPE_PID)) {
+        bpf_printk("PIDTYPE_PID value: %d", 
+                   bpf_core_enum_value(enum pid_type, PIDTYPE_PID));
+    }
+    
+    return 0;
+}
+</code></pre>
+<h2 id="實戰範例跨版本相容的程序監控器"><a class="header" href="#實戰範例跨版本相容的程序監控器">實戰範例：跨版本相容的程序監控器</a></h2>
+<h3 id="程式結構設計"><a class="header" href="#程式結構設計">程式結構設計</a></h3>
+<p>建立 <code>process_monitor.h</code>：</p>
+<pre><code class="language-c">#ifndef __PROCESS_MONITOR_H__
+#define __PROCESS_MONITOR_H__
+
+#include &lt;linux/types.h&gt;
+
+#define TASK_COMM_LEN 16
+#define MAX_PATH_LEN 256
+
+// 程序事件類型
+enum event_type {
+    EVENT_EXEC = 1,
+    EVENT_EXIT,
+    EVENT_FORK,
+    EVENT_CLONE,
+};
+
+// 程序事件結構
+struct process_event {
+    __u64 timestamp;
+    __u32 event_type;
+    __u32 pid;
+    __u32 ppid;
+    __u32 tid;
+    __u32 uid;
+    __u32 gid;
+    __s32 exit_code;
+    char comm[TASK_COMM_LEN];
+    char filename[MAX_PATH_LEN];
+} __attribute__((packed));
+
+// 程序統計
+struct process_stats {
+    __u64 total_events;
+    __u64 exec_count;
+    __u64 exit_count;
+    __u64 fork_count;
+    __u64 clone_count;
+} __attribute__((packed));
+
+#endif /* __PROCESS_MONITOR_H__ */
+</code></pre>
+<h3 id="ebpf-程式實作"><a class="header" href="#ebpf-程式實作">eBPF 程式實作</a></h3>
+<p>建立 <code>process_monitor.bpf.c</code>：</p>
+<pre><code class="language-c">#include "vmlinux.h"
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_core_read.h&gt;
+#include &lt;bpf/bpf_tracing.h&gt;
+#include "process_monitor.h"
+
+// Ring Buffer for events
+struct {
+    __uint(type, BPF_MAP_TYPE_RINGBUF);
+    __uint(max_entries, 256 * 1024);
+} events SEC(".maps");
+
+// Statistics map
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, __u32);
+    __type(value, struct process_stats);
+} stats_map SEC(".maps");
+
+// 更新統計資訊
+static __always_inline void update_stats(enum event_type type)
+{
+    __u32 key = 0;
+    struct process_stats *stats = bpf_map_lookup_elem(&amp;stats_map, &amp;key);
+    if (!stats) {
+        return;
+    }
+    
+    __sync_fetch_and_add(&amp;stats-&gt;total_events, 1);
+    
+    switch (type) {
+        case EVENT_EXEC:
+            __sync_fetch_and_add(&amp;stats-&gt;exec_count, 1);
+            break;
+        case EVENT_EXIT:
+            __sync_fetch_and_add(&amp;stats-&gt;exit_count, 1);
+            break;
+        case EVENT_FORK:
+            __sync_fetch_and_add(&amp;stats-&gt;fork_count, 1);
+            break;
+        case EVENT_CLONE:
+            __sync_fetch_and_add(&amp;stats-&gt;clone_count, 1);
+            break;
+    }
+}
+
+// 填充基本程序資訊
+static __always_inline void fill_process_info(struct process_event *event)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    event-&gt;timestamp = bpf_ktime_get_ns();
+    
+    // 使用 CO-RE 安全讀取
+    event-&gt;pid = BPF_CORE_READ(task, pid);
+    event-&gt;tid = BPF_CORE_READ(task, tgid);
+    
+    // 讀取父程序 PID
+    struct task_struct *parent = BPF_CORE_READ(task, parent);
+    if (parent) {
+        event-&gt;ppid = BPF_CORE_READ(parent, pid);
+    }
+    
+    // 讀取使用者資訊
+    kuid_t uid = BPF_CORE_READ(task, cred, uid);
+    kgid_t gid = BPF_CORE_READ(task, cred, gid);
+    event-&gt;uid = uid.val;
+    event-&gt;gid = gid.val;
+    
+    // 讀取程序名稱
+    BPF_CORE_READ_STR(event-&gt;comm, sizeof(event-&gt;comm), task, comm);
+}
+
+// 取得執行檔路徑
+static __always_inline int get_exe_path(char *buf, size_t size)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    // 檢查 mm 是否存在
+    if (!bpf_core_field_exists(task-&gt;mm) || !BPF_CORE_READ(task, mm)) {
+        return -1;
+    }
+    
+    struct mm_struct *mm = BPF_CORE_READ(task, mm);
+    if (!mm) {
+        return -1;
+    }
+    
+    // 檢查 exe_file 是否存在
+    if (!bpf_core_field_exists(mm-&gt;exe_file)) {
+        return -1;
+    }
+    
+    struct file *exe_file = BPF_CORE_READ(mm, exe_file);
+    if (!exe_file) {
+        return -1;
+    }
+    
+    // 讀取檔案路徑
+    struct path path = BPF_CORE_READ(exe_file, f_path);
+    struct dentry *dentry = BPF_CORE_READ(&amp;path, dentry);
+    
+    if (dentry) {
+        struct qstr d_name = BPF_CORE_READ(dentry, d_name);
+        BPF_CORE_READ_STR(buf, size, d_name.name);
+        return 0;
+    }
+    
+    return -1;
+}
+
+// 程序執行事件
+SEC("tp/sched/sched_process_exec")
+int trace_exec(struct trace_event_raw_sched_process_exec *ctx)
+{
+    struct process_event *event;
+    
+    // 預留 Ring Buffer 空間
+    event = bpf_ringbuf_reserve(&amp;events, sizeof(*event), 0);
+    if (!event) {
+        return 0;
+    }
+    
+    // 初始化事件
+    __builtin_memset(event, 0, sizeof(*event));
+    event-&gt;event_type = EVENT_EXEC;
+    
+    // 填充基本資訊
+    fill_process_info(event);
+    
+    // 取得執行檔路徑
+    if (get_exe_path(event-&gt;filename, sizeof(event-&gt;filename)) != 0) {
+        // 如果無法取得路徑，使用程序名稱
+        __builtin_memcpy(event-&gt;filename, event-&gt;comm, sizeof(event-&gt;comm));
+    }
+    
+    // 提交事件
+    bpf_ringbuf_submit(event, 0);
+    
+    // 更新統計
+    update_stats(EVENT_EXEC);
+    
+    return 0;
+}
+
+// 程序結束事件
+SEC("tp/sched/sched_process_exit")
+int trace_exit(struct trace_event_raw_sched_process_exit *ctx)
+{
+    struct process_event *event;
+    
+    event = bpf_ringbuf_reserve(&amp;events, sizeof(*event), 0);
+    if (!event) {
+        return 0;
+    }
+    
+    __builtin_memset(event, 0, sizeof(*event));
+    event-&gt;event_type = EVENT_EXIT;
+    
+    fill_process_info(event);
+    
+    // 讀取退出代碼
+    if (bpf_core_field_exists(((struct task_struct *)0)-&gt;exit_code)) {
+        struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+        event-&gt;exit_code = BPF_CORE_READ(task, exit_code);
+    }
+    
+    bpf_ringbuf_submit(event, 0);
+    update_stats(EVENT_EXIT);
+    
+    return 0;
+}
+
+// 程序 fork 事件
+SEC("tp/sched/sched_process_fork")
+int trace_fork(struct trace_event_raw_sched_process_fork *ctx)
+{
+    struct process_event *event;
+    
+    event = bpf_ringbuf_reserve(&amp;events, sizeof(*event), 0);
+    if (!event) {
+        return 0;
+    }
+    
+    __builtin_memset(event, 0, sizeof(*event));
+    event-&gt;event_type = EVENT_FORK;
+    
+    fill_process_info(event);
+    
+    bpf_ringbuf_submit(event, 0);
+    update_stats(EVENT_FORK);
+    
+    return 0;
+}
+
+// kprobe 範例：監控 do_exit
+SEC("kprobe/do_exit")
+int kprobe_do_exit(struct pt_regs *ctx)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    
+    pid_t pid = BPF_CORE_READ(task, pid);
+    pid_t tgid = BPF_CORE_READ(task, tgid);
+    
+    // 取得退出代碼參數
+    long exit_code = PT_REGS_PARM1(ctx);
+    
+    bpf_printk("Process %d (tgid: %d) exiting with code: %ld", 
+               pid, tgid, exit_code);
+    
+    return 0;
+}
+
+char _license[] SEC("license") = "GPL";
+</code></pre>
+<h3 id="go-程式實作"><a class="header" href="#go-程式實作">Go 程式實作</a></h3>
+<p>建立 <code>main.go</code>：</p>
+<pre><code class="language-go">package main
+
+import (
+    "bytes"
+    "encoding/binary"
+    "fmt"
+    "log"
+    "os"
+    "os/signal"
+    "syscall"
+    "time"
+    "unsafe"
+
+    "github.com/aquasecurity/libbpfgo"
+)
+
+// 對應 C 結構體
+type ProcessEvent struct {
+    Timestamp uint64
+    EventType uint32
+    PID       uint32
+    PPID      uint32
+    TID       uint32
+    UID       uint32
+    GID       uint32
+    ExitCode  int32
+    Comm      [16]byte
+    Filename  [256]byte
+}
+
+type ProcessStats struct {
+    TotalEvents uint64
+    ExecCount   uint64
+    ExitCount   uint64
+    ForkCount   uint64
+    CloneCount  uint64
+}
+
+// 事件類型常數
+const (
+    EventExec = 1
+    EventExit = 2
+    EventFork = 3
+    EventClone = 4
+)
+
+type ProcessMonitor struct {
+    module *libbpfgo.Module
+    rb     *libbpfgo.RingBuffer
+}
+
+func NewProcessMonitor(objPath string) (*ProcessMonitor, error) {
+    // 載入 eBPF 程式
+    module, err := libbpfgo.NewModuleFromFile(objPath)
+    if err != nil {
+        return nil, fmt.Errorf("failed to load BPF object: %v", err)
+    }
+
+    if err := module.BPFLoadObject(); err != nil {
+        return nil, fmt.Errorf("failed to load BPF object: %v", err)
+    }
+
+    // 附加 tracepoint 程式
+    execProg, err := module.GetProgram("trace_exec")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get exec program: %v", err)
+    }
+    
+    exitProg, err := module.GetProgram("trace_exit")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get exit program: %v", err)
+    }
+    
+    forkProg, err := module.GetProgram("trace_fork")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get fork program: %v", err)
+    }
+
+    kprobeProg, err := module.GetProgram("kprobe_do_exit")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get kprobe program: %v", err)
+    }
+
+    // 附加程式
+    if _, err := execProg.AttachTracepoint("sched", "sched_process_exec"); err != nil {
+        return nil, fmt.Errorf("failed to attach exec tracepoint: %v", err)
+    }
+    
+    if _, err := exitProg.AttachTracepoint("sched", "sched_process_exit"); err != nil {
+        return nil, fmt.Errorf("failed to attach exit tracepoint: %v", err)
+    }
+    
+    if _, err := forkProg.AttachTracepoint("sched", "sched_process_fork"); err != nil {
+        return nil, fmt.Errorf("failed to attach fork tracepoint: %v", err)
+    }
+
+    if _, err := kprobeProg.AttachKprobe("do_exit"); err != nil {
+        log.Printf("Warning: failed to attach kprobe: %v", err)
+    }
+
+    return &amp;ProcessMonitor{
+        module: module,
+    }, nil
+}
+
+func (pm *ProcessMonitor) StartMonitoring() error {
+    // 取得 Ring Buffer
+    eventsMap, err := pm.module.GetMap("events")
+    if err != nil {
+        return fmt.Errorf("failed to get events map: %v", err)
+    }
+
+    pm.rb, err = pm.module.InitRingBuf("events", pm.handleEvent)
+    if err != nil {
+        return fmt.Errorf("failed to init ring buffer: %v", err)
+    }
+
+    // 開始處理事件
+    pm.rb.Start()
+    return nil
+}
+
+func (pm *ProcessMonitor) handleEvent(data []byte) {
+    // 解析事件
+    event := (*ProcessEvent)(unsafe.Pointer(&amp;data[0]))
+    
+    // 轉換字串
+    comm := nullTerminatedString(event.Comm[:])
+    filename := nullTerminatedString(event.Filename[:])
+    
+    // 格式化時間
+    timestamp := time.Unix(0, int64(event.Timestamp))
+    
+    // 格式化事件類型
+    eventTypeStr := map[uint32]string{
+        EventExec:  "EXEC",
+        EventExit:  "EXIT",
+        EventFork:  "FORK",
+        EventClone: "CLONE",
+    }[event.EventType]
+    
+    // 輸出事件
+    fmt.Printf("[%s] %s: PID=%d PPID=%d TID=%d UID=%d GID=%d",
+        timestamp.Format("15:04:05.000"),
+        eventTypeStr,
+        event.PID,
+        event.PPID,
+        event.TID,
+        event.UID,
+        event.GID)
+    
+    if event.EventType == EventExit {
+        fmt.Printf(" ExitCode=%d", event.ExitCode)
+    }
+    
+    fmt.Printf(" Comm=%s", comm)
+    
+    if filename != "" &amp;&amp; filename != comm {
+        fmt.Printf(" File=%s", filename)
+    }
+    
+    fmt.Println()
+}
+
+func (pm *ProcessMonitor) GetStats() (*ProcessStats, error) {
+    statsMap, err := pm.module.GetMap("stats_map")
+    if err != nil {
+        return nil, fmt.Errorf("failed to get stats map: %v", err)
+    }
+
+    key := uint32(0)
+    value, err := statsMap.GetValue(unsafe.Pointer(&amp;key))
+    if err != nil {
+        return nil, fmt.Errorf("failed to get stats: %v", err)
+    }
+
+    // 處理 Per-CPU 統計
+    stats := &amp;ProcessStats{}
+    cpuCount := len(value) / int(unsafe.Sizeof(*stats))
+    
+    for i := 0; i &lt; cpuCount; i++ {
+        offset := i * int(unsafe.Sizeof(*stats))
+        cpuStats := (*ProcessStats)(unsafe.Pointer(&amp;value[offset]))
+        
+        stats.TotalEvents += cpuStats.TotalEvents
+        stats.ExecCount += cpuStats.ExecCount
+        stats.ExitCount += cpuStats.ExitCount
+        stats.ForkCount += cpuStats.ForkCount
+        stats.CloneCount += cpuStats.CloneCount
+    }
+
+    return stats, nil
+}
+
+func (pm *ProcessMonitor) PrintStats() {
+    stats, err := pm.GetStats()
+    if err != nil {
+        log.Printf("Failed to get stats: %v", err)
+        return
+    }
+
+    fmt.Println("\n=== Process Monitor Statistics ===")
+    fmt.Printf("Total Events: %d\n", stats.TotalEvents)
+    fmt.Printf("Exec Events:  %d\n", stats.ExecCount)
+    fmt.Printf("Exit Events:  %d\n", stats.ExitCount)
+    fmt.Printf("Fork Events:  %d\n", stats.ForkCount)
+    fmt.Printf("Clone Events: %d\n", stats.CloneCount)
+}
+
+func (pm *ProcessMonitor) Close() {
+    if pm.rb != nil {
+        pm.rb.Stop()
+        pm.rb.Close()
+    }
+    if pm.module != nil {
+        pm.module.Close()
+    }
+}
+
+func nullTerminatedString(b []byte) string {
+    if i := bytes.IndexByte(b, 0); i &gt;= 0 {
+        return string(b[:i])
+    }
+    return string(b)
+}
+
+func main() {
+    // 建立程序監控器
+    monitor, err := NewProcessMonitor("process_monitor.bpf.o")
+    if err != nil {
+        log.Fatalf("Failed to create process monitor: %v", err)
+    }
+    defer monitor.Close()
+
+    // 開始監控
+    if err := monitor.StartMonitoring(); err != nil {
+        log.Fatalf("Failed to start monitoring: %v", err)
+    }
+
+    fmt.Println("Process Monitor started. Press Ctrl+C to stop...")
+    fmt.Println("Monitoring process exec, exit, and fork events...")
+
+    // 設定信號處理
+    sigChan := make(chan os.Signal, 1)
+    signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+    // 定期顯示統計資訊
+    ticker := time.NewTicker(30 * time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case &lt;-ticker.C:
+            monitor.PrintStats()
+        case &lt;-sigChan:
+            fmt.Println("\nShutting down...")
+            monitor.PrintStats()
+            return
+        }
+    }
+}
+</code></pre>
+<h2 id="測試與驗證"><a class="header" href="#測試與驗證">測試與驗證</a></h2>
+<h3 id="編譯和執行"><a class="header" href="#編譯和執行">編譯和執行</a></h3>
+<p>建立 <code>Makefile</code>：</p>
+<pre><code class="language-makefile"># Process Monitor Makefile
+
+CLANG ?= clang
+LLVM_STRIP ?= llvm_strip
+ARCH := x86_64
+
+# 輸出檔案
+BPF_OBJ = process_monitor.bpf.o
+TARGET = process_monitor
+
+# 編譯標誌
+CFLAGS := -O2 -g -Wall -Werror
+BPF_CFLAGS := -target bpf -D__TARGET_ARCH_$(ARCH)
+
+# 包含路徑
+INCLUDES := -I/usr/include/$(shell uname -m)-linux-gnu -I. -I./vmlinux
+
+.PHONY: all clean test vmlinux
+
+all: vmlinux $(BPF_OBJ) $(TARGET)
+
+# 生成 vmlinux.h
+vmlinux:
+    mkdir -p vmlinux
+    bpftool btf dump file /sys/kernel/btf/vmlinux format c &gt; vmlinux/vmlinux.h
+
+# 編譯 eBPF 程式
+$(BPF_OBJ): process_monitor.bpf.c process_monitor.h
+    $(CLANG) $(BPF_CFLAGS) $(INCLUDES) $(CFLAGS) -c $&lt; -o $@
+    $(LLVM_STRIP) -g $@
+
+# 編譯 Go 程式
+$(TARGET): main.go $(BPF_OBJ)
+    go mod init process_monitor || true
+    go get github.com/aquasecurity/libbpfgo
+    go build -o $(TARGET) main.go
+
+# 測試
+test: $(TARGET)
+    @echo "Testing process monitor..."
+    @echo "Run: sudo ./$(TARGET)"
+    @echo "In another terminal, run some commands to generate events"
+
+# 檢查 BTF 支援
+check-btf:
+    @if [ ! -f /sys/kernel/btf/vmlinux ]; then \
+        echo "ERROR: BTF not supported on this kernel"; \
+        echo "Enable CONFIG_DEBUG_INFO_BTF=y in kernel config"; \
+        exit 1; \
+    fi
+    @echo "BTF support: OK"
+
+# 清理
+clean:
+    rm -f $(BPF_OBJ) $(TARGET)
+    rm -rf vmlinux/
+    rm -f go.mod go.sum
+
+help:
+    @echo "Available targets:"
+    @echo "  all       - Build all components"
+    @echo "  vmlinux   - Generate vmlinux.h"
+    @echo "  test      - Run test"
+    @echo "  check-btf - Check BTF support"
+    @echo "  clean     - Clean all artifacts"
+    @echo "  help      - Show this help"
+</code></pre>
+<h3 id="測試執行"><a class="header" href="#測試執行">測試執行</a></h3>
+<pre><code class="language-bash"># 檢查 BTF 支援
+make check-btf
+
+# 編譯程式
+make all
+
+# 執行監控器
+sudo ./process_monitor
+</code></pre>
+<h3 id="測試案例"><a class="header" href="#測試案例">測試案例</a></h3>
+<p>在另一個終端執行：</p>
+<pre><code class="language-bash"># 產生不同類型的事件
+ls /tmp                    # exec 事件
+sleep 1                    # exec + exit 事件
+bash -c "echo hello"       # fork + exec + exit 事件
+python3 -c "print('hi')"   # exec + exit 事件
+</code></pre>
+<h2 id="co-re-最佳實踐"><a class="header" href="#co-re-最佳實踐">CO-RE 最佳實踐</a></h2>
+<h3 id="1-錯誤處理"><a class="header" href="#1-錯誤處理">1. 錯誤處理</a></h3>
+<pre><code class="language-c">// 總是檢查欄位是否存在
+if (bpf_core_field_exists(task-&gt;some_field)) {
+    value = BPF_CORE_READ(task, some_field);
+} else {
+    // 提供備選方案或跳過
+    bpf_printk("Field not available in this kernel version");
+}
+</code></pre>
+<h3 id="2-向後相容性"><a class="header" href="#2-向後相容性">2. 向後相容性</a></h3>
+<pre><code class="language-c">// 使用條件編譯處理不同核心版本
+#if __has_builtin(__builtin_preserve_access_index)
+    #define BPF_CORE_READ_BITFIELD_PROBED(dst, src) \
+        __builtin_preserve_access_index(({dst = src;}))
+#else
+    #define BPF_CORE_READ_BITFIELD_PROBED(dst, src) \
+        bpf_probe_read(&amp;dst, sizeof(dst), &amp;src)
+#endif
+</code></pre>
+<h3 id="3-效能最佳化"><a class="header" href="#3-效能最佳化">3. 效能最佳化</a></h3>
+<pre><code class="language-c">// 快取常用的資料結構大小
+static const size_t task_struct_size = bpf_core_type_size(struct task_struct);
+
+// 使用編譯時常數
+#define PID_OFFSET bpf_core_field_offset(struct task_struct, pid)
+</code></pre>
+<h3 id="4-除錯技巧"><a class="header" href="#4-除錯技巧">4. 除錯技巧</a></h3>
+<pre><code class="language-c">// 除錯資訊
+#ifdef DEBUG
+    bpf_printk("Field offset: %d, size: %d", 
+               bpf_core_field_offset(struct task_struct, pid),
+               bpf_core_field_size(struct task_struct, pid));
+#endif
+</code></pre>
+<h2 id="常見問題與解決方案"><a class="header" href="#常見問題與解決方案">常見問題與解決方案</a></h2>
+<h3 id="1-btf-不可用"><a class="header" href="#1-btf-不可用">1. BTF 不可用</a></h3>
+<pre><code class="language-bash"># 檢查 BTF 支援
+ls /sys/kernel/btf/vmlinux
+
+# 如果不存在，檢查核心配置
+zcat /proc/config.gz | grep BTF
+</code></pre>
+<h3 id="2-編譯錯誤"><a class="header" href="#2-編譯錯誤">2. 編譯錯誤</a></h3>
+<pre><code class="language-c">// 確保包含正確的標頭檔
+#include "vmlinux.h"  // 必須在其他 include 之前
+#include &lt;bpf/bpf_helpers.h&gt;
+#include &lt;bpf/bpf_core_read.h&gt;
+</code></pre>
+<h3 id="3-重定位失敗"><a class="header" href="#3-重定位失敗">3. 重定位失敗</a></h3>
+<pre><code class="language-bash"># 檢查 BTF 資訊
+bpftool btf dump file /sys/kernel/btf/vmlinux | grep "struct task_struct"
+
+# 檢查程式載入資訊
+bpftool prog load process_monitor.bpf.o /sys/fs/bpf/test
+</code></pre>
+<h2 id="進階技巧"><a class="header" href="#進階技巧">進階技巧</a></h2>
+<h3 id="1-自定義重定位"><a class="header" href="#1-自定義重定位">1. 自定義重定位</a></h3>
+<pre><code class="language-c">// 自定義存取巨集
+#define CORE_READ_TASK_FIELD(task, field) ({ \
+    typeof(((struct task_struct *)0)-&gt;field) __val; \
+    BPF_CORE_READ_INTO(&amp;__val, task, field); \
+    __val; \
+})
+</code></pre>
+<h3 id="2-多架構支援"><a class="header" href="#2-多架構支援">2. 多架構支援</a></h3>
+<pre><code class="language-c">// 架構特定的處理
+#if defined(__TARGET_ARCH_x86)
+    #define ARCH_SPECIFIC_OFFSET 8
+#elif defined(__TARGET_ARCH_arm64)
+    #define ARCH_SPECIFIC_OFFSET 16
+#else
+    #define ARCH_SPECIFIC_OFFSET 0
+#endif
+</code></pre>
+<h3 id="3-版本檢查"><a class="header" href="#3-版本檢查">3. 版本檢查</a></h3>
+<pre><code class="language-c">// 核心版本檢查
+#define KERNEL_VERSION(a,b,c) (((a) &lt;&lt; 16) + ((b) &lt;&lt; 8) + (c))
+
+#if LINUX_VERSION_CODE &gt;= KERNEL_VERSION(5,8,0)
+    // 新版本特性
+#else
+    // 舊版本相容性處理
+#endif
+</code></pre>
+<h2 id="總結"><a class="header" href="#總結">總結</a></h2>
+<p>通過本篇文章，我們深入學習了 CO-RE 技術：</p>
+<ol>
+<li><strong>理解了 CO-RE 的核心概念</strong>：BTF、Libbpf、編譯器支援</li>
+<li><strong>掌握了 BPF_CORE_READ 家族巨集</strong>：安全讀取核心資料結構</li>
+<li><strong>學會了處理相容性問題</strong>：欄位存在檢查、條件編譯</li>
+<li><strong>實作了完整的監控程式</strong>：跨版本相容的程序監控器</li>
+<li><strong>了解了最佳實踐</strong>：錯誤處理、效能最佳化、除錯技巧</li>
+</ol>
+<p>CO-RE 技術是現代 eBPF 開發的基石，讓我們能夠編寫真正可移植的 eBPF 程式。</p>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day08.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day10.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day08.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day10.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
