@@ -1,0 +1,8 @@
+[book]
+title = "30 篇文帶你用 eBPF 與 Golang 打造 Linux Scheduler"
+language = "zh-TW"
+multilingual = false
+src = "src"
+
+[output.html]
+default-theme = "light"
